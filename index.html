@@ -277,18 +277,96 @@ button.person{display:block}
 .dextra{display:block;width:100%;margin-top:12px;padding:8px;color:var(--red);font-size:15px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:#252a35;color:var(--text);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 #toast.on{opacity:1}
+
+/* ---------- Вид v81 ---------- */
+:root{--bg:#08090d;--card:#12141b;--line:rgba(255,255,255,.075);--key:#1b1e27;--text:#f3f4f7;--muted:#9197a5;--gold:#e0bb8c}
+button,.tile,.fixc,.col{transition:transform .15s ease,background-color .2s,color .2s}
+.btns button:active,.wide:active,.chips button:active,.col:active,.fixc:active,.iconbtn:active,.tile:active .poster,.navrow:active{transform:scale(.97)}
+.tile .poster{transition:transform .15s ease}
+/* Постеры в ряду — по одной линии, даже если название в две строки */
+.tile,button.person{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.grid{align-items:start;gap:18px 12px}
+.people{align-items:flex-start}
+.poster{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.poster::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);pointer-events:none;z-index:1}
+.tile .t{font-weight:500;margin-top:8px}
+.scroller{gap:12px;scroll-padding:0 16px;padding-bottom:4px}
+.scroller .tile{width:124px}
+.shelf h3,.colhead h3{font-size:22px;font-weight:700;letter-spacing:-.4px}
+/* Переключатель «Фильмы / Сериалы» — в одной строке с шестерёнкой, при прокрутке остаётся на месте */
+header{padding-top:calc(env(safe-area-inset-top) + 22px)}
+main{padding-top:calc(env(safe-area-inset-top) + 84px)}
+body[data-tab=want] main,body[data-tab=watched] main{padding-top:calc(env(safe-area-inset-top) + 22px)}
+body[data-tab=want] .seg,body[data-tab=watched] .seg{position:sticky;top:calc(env(safe-area-inset-top) + 22px);z-index:6;margin:0 56px 20px 0}
+header{border-bottom:0;background:linear-gradient(rgba(8,9,13,.96) 70%,rgba(8,9,13,.8))}
+.seg{border:0;background:#171a22;border-radius:14px;height:44px;padding:4px}
+.seg button{height:36px;border-radius:11px}
+.seg button.on{background:#2d323f;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.iconbtn{border:0;background:#171a22}
+.close{background:rgba(32,35,45,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:50%}
+.chips button,.airbar button,.years button{border-color:transparent;background:#171a22}
+.chips button.add{border-color:rgba(255,255,255,.16);background:none}
+/* Нижняя панель — стеклянная капсула над краем экрана */
+nav{--nb:max(14px,calc(env(safe-area-inset-bottom) - 8px));left:16px;right:16px;bottom:var(--nb);height:62px;padding:5px;align-items:stretch;border:1px solid rgba(255,255,255,.1);border-radius:31px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+nav button{justify-content:center;gap:3px;padding:0;border-radius:26px;font-size:10.5px;font-weight:500;min-width:0}
+nav button.on{background:rgba(255,255,255,.1)}
+nav button.on .f{fill:currentColor}
+nav button.on .k{stroke:#1c1f29}
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);z-index:4;pointer-events:none;background:linear-gradient(transparent,rgba(8,9,13,.85))}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+#toast{bottom:calc(env(safe-area-inset-bottom) + 100px)}
+/* Карточка: мягкий свет от постера */
+.layer{overflow-x:hidden}
+.hero{position:relative}
+.hero>*{position:relative}
+.hero .bd{position:absolute;left:-20%;right:-20%;top:-40px;height:470px;background-size:cover;background-position:center 25%;filter:blur(44px) saturate(1.4);opacity:.55;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent);pointer-events:none}
+.hero .poster{width:196px;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.hero h2{font-size:27px;font-weight:700;letter-spacing:-.6px}
+.hero .s{color:#b9bdc8}
+.status{background:rgba(20,22,30,.6);border-color:rgba(255,255,255,.1)}
+.btns button{height:52px;border-radius:16px;border-color:transparent;background:var(--key);font-size:16px}
+.sec{font-size:18px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:-.2px;margin:30px 0 12px}
+.ov{font-size:16px;color:#c9cdd6}
+.season,.card,.psec,.col{border-color:transparent}
+.season.soon{border-color:rgba(255,255,255,.14)}
+.season{border-radius:16px}
+.season .head{padding:16px}
+.season .head b{font-weight:600}
+.chips span{border-color:transparent;background:var(--key)}
+/* Настройки: разделы */
+.sech{margin:26px 4px 10px;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.card{border-radius:20px}
+.card .lbl{display:block;margin:0 0 10px;font-size:15px;color:var(--text)}
+.card .chips+.lbl{margin-top:20px}
+.ctry summary{margin-top:0;padding:4px 0;background:none;border:0;border-radius:0;font-size:16px}
+.ctry summary small,.navrow small{display:block;margin-top:3px;color:var(--muted);font-size:13px;line-height:1.35}
+.ctry .chev,.navrow .chev{color:var(--muted);font-size:22px;line-height:1}
+.ctry[open] summary{margin-bottom:12px}
+.card .ctry+.ctry,.card .ctry+.navrow{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.navrow{display:flex;align-items:center;gap:10px;width:100%;padding:4px 0;text-align:left;font-size:16px}
+.navrow span:first-child{flex:1;min-width:0}
+.navrow .num{color:var(--muted)}
+.stats .sgrid div{border-color:transparent}
+/* Спрятанное: отдельный экран с постерами */
+.hgrid{align-items:stretch}
+.hgrid .s{margin-bottom:8px}
+.season .head b small{font-weight:400}
+.lsec{padding-bottom:14px}
+.lsec.flat{padding:0;margin:0 0 18px}
+.hgrid .poster img{filter:saturate(.55) brightness(.75)}
+.hgrid .ret{display:block;width:100%;margin-top:auto;height:34px;border-radius:11px;background:var(--key);color:var(--gold);font-size:14px;font-weight:600}
 </style>
 </head>
-<body>
+<body data-tab="want">
 <header><h1 id="title"></h1>
 <button class="iconbtn" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
 <main id="main"></main>
 <nav>
-<button data-tab="want" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Посмотрю</button>
-<button data-tab="watched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Просмотрено</button>
-<button data-tab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Подборки</button>
-<button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Поиск</button>
+<button data-tab="want" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="f" d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z"/></svg>Посмотрю</button>
+<button data-tab="watched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="f" cx="12" cy="12" r="9"/><path class="k" d="m8 12.3 2.8 2.7L16 9.5"/></svg>Просмотрено</button>
+<button data-tab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect class="f" x="3.5" y="8" width="17" height="12.5" rx="2.5"/><path d="M6 5h12M8.5 2.2h7"/></svg>Подборки</button>
+<button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg>Поиск</button>
 </nav>
 <div id="toast"></div>
 <div id="dlg"></div>
@@ -299,15 +377,77 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db = load(), tab = 'want', query = '', results = null, searchTimer;
 // Перенос: досмотренные, но не завершённые сериалы — из «Просмотрено» в «Начал смотреть»
-Object.values(db.items).forEach(i => { if (i.type === 'tv' && i.status === 'watched' && i.tvStatus && !/Ended|Canceled/.test(i.tvStatus)) i.status = 'watching'; });
+const moveUnfinished = () => Object.values(db.items).forEach(i => { if (i.type === 'tv' && i.status === 'watched' && i.tvStatus && !/Ended|Canceled/.test(i.tvStatus)) i.status = 'watching'; });
 const seg = { want: 'tv', watched: 'movie', lists: 'movie' }; // при открытии — «Посмотрю → Сериалы»
 const pool = {}; // всё, что пришло из TMDB (поиск, подборки) — чтобы открыть карточку
 
 function load() {
   try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.items) return d; } catch {}
-  return { key: '', items: {}, showsChecked: 0 };
+  return { key: '', items: {}, showsChecked: 0, blank: true };
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast('Не удалось сохранить'); } }
+// ---------- Хранение ----------
+// Большая память (IndexedDB) — всё целиком. Быстрая (localStorage, около 5 МБ) — только главное: что в каком списке и отметки серий.
+// Раньше всё лежало в быстрой; когда она переполнялась, запись срывалась и добавленное пропадало после перезапуска
+const SLIM = ['id', 'type', 'title', 'year', 'poster', 'status', 'seen', 'addedAt', 'watchedAt', 'touchedAt', 'rating', 'g', 'lang', 'date', 'tvStatus'];
+let idb = null, hydrated = false, discDirty = false, flushT = null, lsOk = true, warned = false;
+const slim = it => { const o = {}; SLIM.forEach(k => { if (it[k] !== undefined) o[k] = it[k]; }); return o; };
+function writeFast() {
+  const { disc, fySeen, items, ...rest } = db, small = {};
+  for (const k in items) small[k] = slim(items[k]);
+  try { localStorage.setItem(KEY, JSON.stringify({ ...rest, items: small })); return true; } catch { return false; }
+}
+const openIdb = () => new Promise((ok, no) => {
+  const q = indexedDB.open('kino-store', 1); setTimeout(() => no(new Error('timeout')), 3000);
+  q.onupgradeneeded = () => q.result.createObjectStore('kv');
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+});
+const idbGet = k => new Promise((ok, no) => { const q = idb.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const idbPut = (main, disc) => new Promise((ok, no) => {
+  const t = idb.transaction('kv', 'readwrite'), o = t.objectStore('kv');
+  o.put(main, 'main'); if (disc !== undefined) o.put(disc, 'disc');
+  t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error);
+});
+async function flush() {
+  clearTimeout(flushT); flushT = null;
+  const { disc, ...main } = db, d = discDirty ? disc || null : undefined; discDirty = false;
+  // iPhone может закрыть хранилище, пока приложение в фоне, — тогда открываем заново и пробуем ещё раз
+  for (let i = 0; i < 2; i++) {
+    try { if (!idb) idb = await openIdb(); await idbPut(main, d); return true; } catch { idb = null; }
+  }
+  if (d !== undefined) discDirty = true;
+  if (!lsOk && !warned) { warned = true; ask({ title: 'Не получается сохранить', text: 'Последние изменения могут пропасть после закрытия. Сохрани копию.', ok: 'Сохранить копию' }).then(y => { if (y) exportData(); }); }
+  return false;
+}
+// save('disc') — менялись и подборки (их можно скачать заново, поэтому в быструю память они не идут)
+function save(what) {
+  if (what === 'disc') discDirty = true;
+  if (!hydrated) return;
+  db.rev = (db.rev || 0) + 1;
+  lsOk = writeFast();
+  clearTimeout(flushT); flushT = setTimeout(flush, lsOk ? 300 : 0);
+}
+// При запуске: собираем данные из обеих памятей. Что в списках — берём оттуда, где запись новее
+async function hydrate() {
+  try {
+    idb = await openIdb();
+    const [m, d] = await Promise.all([idbGet('main'), idbGet('disc')]);
+    if (m && m.items) {
+      // Данные без номера записи — от прошлой версии приложения, верим им; пусто — берём из большой памяти
+      if (db.blank || (db.rev && (m.rev || 0) > db.rev)) db = { ...m, disc: db.disc };
+      else {
+        for (const k in db.items) { const full = m.items[k]; if (!full) continue; const o = { ...full }; SLIM.forEach(f => delete o[f]); db.items[k] = { ...o, ...db.items[k] }; }
+        if (!db.fySeen && m.fySeen) db.fySeen = m.fySeen;
+      }
+    }
+    if (d) db.disc = d; else if (db.disc) discDirty = true;
+  } catch { idb = null; }
+  delete db.blank; db.rev = (db.rev || 0) + 1; hydrated = true;
+  // Быструю память ужимаем только после того, как полная копия точно записана
+  if (await flush()) lsOk = writeFast();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && flushT) flush(); });
+addEventListener('pagehide', () => { if (flushT) flush(); });
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2000); }
 const uid = (type, id) => type + '-' + id;
 const year = d => (d || '').slice(0, 4);
@@ -416,7 +556,7 @@ async function cachePoster(p) {
 }
 async function dropPoster(p) { if (p && 'caches' in window) try { (await caches.open('kino-posters')).delete(poster(p)); } catch {} }
 async function syncAll() {
-  if (!navigator.onLine) return;
+  if (!navigator.onLine || !hydrated) return;
   for (const it of Object.values(db.items)) await cachePoster(it.poster);
   if (!db.key) return;
   // Догружаем жанры и актёров, где их нет; раз в сутки обновляем сезоны — появятся новые серии
@@ -516,7 +656,7 @@ function afterEpisodes(it) {
 const names = { want: '', watched: '', lists: 'Подборки', search: 'Поиск' };
 function setTab(t) {
   if (t === 'lists' && tab !== 'lists') { fyMix = {}; colMix = {}; for (const k in fyMore) delete fyMore[k]; }
-  tab = t; $('#title').textContent = names[t];
+  tab = t; document.body.dataset.tab = t; $('#title').textContent = names[t];
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   render(); scrollTo(0, 0);
 }
@@ -564,7 +704,7 @@ function quickPeek(b) {
 }
 function tile(it, sub) {
   const own = db.items[uid(it.type, it.id)], x = own || it, p = poster(x.poster);
-  return `<button class="tile" data-open="${uid(x.type, x.id)}"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}${own ? dot(tvState(own)) : ''}</div><div class="t">${esc(x.title)}</div><div class="s">${typeof sub === 'string' ? sub : own && tab !== 'want' && tab !== 'watched' ? `<span class="mark">${statusName(own.status)}</span>` : (x.year || '') + (x.type === 'tv' ? ' · сериал' : '')}</div></button>`;
+  return `<button class="tile" data-open="${uid(x.type, x.id)}"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}${own ? dot(tvState(own)) : ''}</div><div class="t">${esc(x.title)}</div><div class="s">${typeof sub === 'string' ? sub : own && tab !== 'want' && tab !== 'watched' ? `<span class="mark">${statusName(own.status)}</span>` : (x.year || '') + (x.type === 'tv' && tab !== 'want' && tab !== 'watched' ? ' · сериал' : '')}</div></button>`;
 }
 // «Начал смотреть» — такие же карточки, «+1» на постере; под названием — следующая серия
 const watchTile = it => { const n = nextEp(it), h = tile(it, n ? `Дальше: С${n.s} · Э${n.e}` : 'Ждём новый сезон'); return n ? h.replace('</div><div class="t">', `<span class="tplus" role="button" data-next="${it.id}">+1</span></div><div class="t">`) : h; };
@@ -673,29 +813,37 @@ function renderResults() {
   if (!navigator.onLine) { el.innerHTML = `<div class="empty">Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.</div>`; return; }
   if (results === null) { el.innerHTML = `<div class="empty">Загрузка…</div>`; return; }
   if (results.error) { el.innerHTML = `<div class="empty">${results.error}</div>`; return; }
+  // Нашлось по названию, но скрыто настройками — показываем отдельно, а не молчим
+  const hid = query.trim() ? results.list.filter(x => !visible([x]).length && near(query, x) >= 0.6).slice(0, 12) : [];
+  const hidHtml = hid.length ? `<div class="shelf"><h3>Скрыто настройками<span class="cnt">${hid.length}</span></h3><div class="sub">Подходит по названию, но ты скрыл этот жанр, страну или сам фильм</div><div class="scroller">${hid.map(x => tile(x)).join('')}</div></div>` : '';
+  if (hid.length && !visible(results.list).length && !visible(results.maybe).length) { el.innerHTML = hidHtml; return; }
   if (!visible(results.list).length && !visible(results.maybe).length) { el.innerHTML = `<div class="empty">Ничего не нашлось.</div>`; return; }
   const groups = l => { l = visible(l); const mv = l.filter(x => x.type === 'movie'), tv = l.filter(x => x.type === 'tv');
     // Каждая группа — одна лента: первые видно сразу, остальное листается вправо
     const row = (t, l) => `<div class="shelf"><h3>${t}<span class="cnt">${l.length}</span></h3><div class="scroller">${l.map(tile).join('')}</div></div>`;
     return (mv.length ? row('Фильмы', mv) : '') + (tv.length ? row('Сериалы', tv) : ''); };
-  el.innerHTML = (query.trim() ? '' : `<p class="count">Популярное за неделю</p>`) + groups(results.list)
-    + (results.maybe.length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? 'Возможно, ты искал' : 'Точного совпадения нет. Возможно, ты искал:'}</p>${groups(results.maybe)}` : '');
+  el.innerHTML = (query.trim() ? '' : `<p class="count">Популярное за неделю</p>`) + groups(results.list) + hidHtml
+    + (visible(results.maybe).length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? 'Возможно, ты искал' : 'Точного совпадения нет. Возможно, ты искал:'}</p>${groups(results.maybe)}` : '');
 }
-const pick = d => (d.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => { const it = fromApi(x); it.orig = x.original_title || x.original_name || ''; return it; });
+const votes = {}; // сколько оценок у найденного: известное — выше
+const pick = d => (d.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => { const it = fromApi(x); it.orig = x.original_title || x.original_name || ''; votes[uid(it.type, it.id)] = x.vote_count || 0; return it; });
 const RU = 'йцукенгшщзхъфывапролджэячсмитьбю', EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
 const swapLayout = q => [...q.toLowerCase()].map(c => RU.includes(c) ? EN[RU.indexOf(c)] : EN.includes(c) ? RU[EN.indexOf(c)] : c).join('');
 function variants(q) {
   const words = q.toLowerCase().split(/\s+/).filter(w => w.length >= 3), out = new Set();
   out.add(swapLayout(q));
+  // «елки» → «ёлки»: пробуем ё на месте каждой е
+  const lq = q.toLowerCase(); [...lq].forEach((ch, i) => { if (ch === 'е' && out.size < 4) out.add(lq.slice(0, i) + 'ё' + lq.slice(i + 1)); });
   for (const w of words) { out.add(w.slice(0, Math.max(3, Math.ceil(w.length * 0.6)))); if (w.length >= 6) out.add(w.slice(0, -2)); }
   if (q.length > 4) out.add(q.slice(0, -1));
   out.delete(q.toLowerCase());
-  return [...out].slice(0, 6);
+  return [...out].slice(0, 9);
 }
 // Похожесть строк по парам букв (0…1): прощает одну-две ошибки
 function sim(a, b) {
-  const norm = t => t.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]/g, '');
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '');
   a = norm(a); b = norm(b); if (!a || !b) return 0;
+  if (a === b) return 1;
   if (b.includes(a)) return 0.9;
   const bg = t => { const m = {}; for (let i = 0; i < t.length - 1; i++) { const k = t.slice(i, i + 2); m[k] = (m[k] || 0) + 1; } return m; };
   const A = bg(a), B = bg(b.slice(0, a.length + 3)); let n = 0, ta = 0, tb = 0;
@@ -703,23 +851,43 @@ function sim(a, b) {
   return ta + tb ? 2 * n / (ta + tb) : 0;
 }
 const errText = e => e.message === 'badkey' ? 'Ключ TMDB не подходит. Проверь его в настройках.' : 'Не получилось загрузить. Проверь интернет.';
+// Запрос без лишнего: «сериал», «2 сезон», год, знаки; и без номера части («Дюна 2» → «Дюна»)
+function cleanQ(q) {
+  const t = q.toLowerCase().replace(/ё/g, 'е').replace(/\d+\s*(-?[йя]\s*)?сезон|сезон\s*\d+/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/).filter(w => w && !/^(сериал|фильм|мультфильм|мультик|аниме|смотреть|онлайн|сезон)$/.test(w));
+  const y = t.filter(w => !/^(19\d\d|20[0-2]\d)$/.test(w));
+  return (y.length ? y : t).join(' ');
+}
+const baseQ = q => cleanQ(q).replace(/\s+(часть\s+\S+|part\s+\S+|\d+|i{1,3}|iv|v|vi)$/, '');
+const near = (q, x) => Math.max(...[q, cleanQ(q)].flatMap(v => [sim(v, x.title), sim(v, x.orig || '')]));
 async function doSearch() {
   if (!db.key || !navigator.onLine) return renderResults();
   const q = query.trim(); results = null; renderResults();
   try {
-    const d = q ? await api('/search/multi', { query: q, include_adult: 'false' }) : await api('/trending/all/week');
+    if (!q) { const d = await api('/trending/all/week'); if (query.trim()) return; results = { list: pick(d), maybe: [] }; renderResults(); return; }
+    const find = (kind, v) => api('/search/' + kind, { query: v, include_adult: 'false' }).then(d => pick(kind === 'multi' ? d : { results: (d.results || []).map(x => ({ ...x, media_type: kind })) }));
+    // Несколько запросов сразу; часть может не ответить — показываем то, что пришло
+    const all = async jobs => { const r = await Promise.allSettled(jobs), ok = r.filter(x => x.status === 'fulfilled'); if (!ok.length && r.length) throw r[0].reason; return ok.flatMap(x => x.value); };
+    const uniq = (l, skip = new Set()) => l.filter(x => { const k = uid(x.type, x.id); return skip.has(k) ? false : skip.add(k); });
+    // Общий поиск даёт 20 строк вместе с актёрами — поэтому фильмы и сериалы ищем ещё и отдельно
+    const c = cleanQ(q), jobs = ['multi', 'movie', 'tv'].map(k => find(k, q));
+    if (c && c !== q.toLowerCase()) jobs.push(find('movie', c), find('tv', c));
+    const got = uniq(await all(jobs));
     if (q !== query.trim()) return;
-    const list = pick(d), maybe = [];
-    // Мало результатов — возможно, опечатка: пробуем начала слов и другую раскладку, лучшие по похожести
-    if (q.length >= 3 && list.length < 6) {
-      const have = new Set(list.map(x => uid(x.type, x.id))), extra = {};
-      const res = await Promise.all(variants(q).map(v => api('/search/multi', { query: v, include_adult: 'false' }).then(pick).catch(() => [])));
+    // Выше — то, что ближе по названию и известнее
+    const rank = x => near(q, x) * 3 + Math.log10(1 + (votes[uid(x.type, x.id)] || 0)) / 2;
+    const list = got.map(x => [rank(x), x]).sort((a, b) => b[0] - a[0]).map(a => a[1]);
+    let maybe = [];
+    const b = baseQ(q), few = q.length >= 3 && list.length < 6, vs = [...new Set([...(b && b !== c ? [b] : []), ...(few ? [swapLayout(q), ...variants(c || q)] : [])])];
+    if (vs.length) {
+      const extra = uniq(await all(vs.map(v => find('multi', v))).catch(() => []), new Set(list.map(x => uid(x.type, x.id))));
       if (q !== query.trim()) return;
-      for (const x of res.flat()) { const k = uid(x.type, x.id); if (!have.has(k) && !extra[k]) extra[k] = x; }
-      maybe.push(...Object.values(extra).map(x => ({ x, s: Math.max(sim(q, x.title), sim(q, x.orig || ''), sim(swapLayout(q), x.title), sim(swapLayout(q), x.orig || '')) })).filter(o => o.s >= (list.length ? 0.75 : 0.3)).sort((a, b) => b.s - a.s).slice(0, 18).map(o => o.x));
+      const sw = swapLayout(q);
+      maybe = extra.map(x => ({ x, s: Math.max(near(q, x), near(sw, x), b && b !== c ? near(b, x) : 0) })).filter(o => o.s >= (list.length ? 0.75 : 0.3))
+        .sort((m, n) => n.s * 3 + Math.log10(1 + (votes[uid(n.x.type, n.x.id)] || 0)) / 2 - m.s * 3 - Math.log10(1 + (votes[uid(m.x.type, m.x.id)] || 0)) / 2).slice(0, 18).map(o => o.x);
     }
     results = { list, maybe };
-  } catch (e) { results = { error: errText(e) }; }
+  } catch (e) { if (q !== query.trim()) return; results = { error: errText(e) }; }
   renderResults();
 }
 
@@ -741,7 +909,7 @@ function studiosShown(it) {
   const l = (it.studios || []).map(st => typeof st === 'string' ? { n: st } : st);
   return db.allStudios ? l : l.length ? [l.find(st => st.b) || l.find(st => st.l) || l[0]] : []; // канал/бренд, иначе первая со значком
 }
-const ctrySum = () => { const l = COUNTRIES.filter(c => (db.offLangs || []).includes(c[0])); return l.length ? 'Скрыто: ' + l.map(c => c[1] + ' ' + c[2]).join(', ') : 'Ничего не скрыто — нажми, чтобы выбрать'; };
+const ctrySum = () => { const l = COUNTRIES.filter(c => (db.offLangs || []).includes(c[0])); return l.length ? 'Скрыто: ' + l.map(c => c[1] + ' ' + c[2]).join(', ') : 'Ничего не скрыто'; };
 function hiddenX(x) {
   if ((db.hiddenItems || {})[uid(x.type, x.id)]) return true;
   if (x.lang && (db.offLangs || []).includes(x.lang)) return true;
@@ -842,7 +1010,7 @@ async function loadTop() {
       if (seen.has(k) || !date || date < cut || date > today()) continue; seen.add(k); pop.push(x);
     }
     const rest = await Promise.all(TOP.slice(1).map(s => api(s.path, typeof s.p === 'function' ? s.p() : s.p || {}).then(d => listOf(d, s.type)).catch(() => [])));
-    db.disc = db.disc || {}; db.disc.top = { v: 4, at: Date.now(), lists: [pop.slice(0, 20), ...rest.map(l => l.slice(0, 20))] }; save();
+    db.disc = db.disc || {}; db.disc.top = { v: 4, at: Date.now(), lists: [pop.slice(0, 20), ...rest.map(l => l.slice(0, 20))] }; save('disc');
   } catch (e) { if (tab === 'lists' && !(db.disc || {}).top) $('#main').innerHTML = `<div class="empty">${errText(e)}</div>`; }
   discLoading.top = false;
   if (tab === 'lists' && !stack.length) refreshMain();
@@ -853,7 +1021,7 @@ async function loadCols(type) {
   const pickIdx = COLLECTIONS[type].map((_, i) => i).concat((db.myCols || []).filter(c => c.type === type).map(c => c.id));
   const lists = await Promise.all(pickIdx.map(i => loadOne(colDef(type, i), type)));
   // В коллекциях только уже вышедшее
-  db.disc = db.disc || {}; db.disc[type] = { v: 9, day: today(), cols: pickIdx.map((i, k) => ({ i, items: lists[k] })).filter(c => c.items.length) }; save();
+  db.disc = db.disc || {}; db.disc[type] = { v: 9, day: today(), cols: pickIdx.map((i, k) => ({ i, items: lists[k] })).filter(c => c.items.length) }; save('disc');
   discLoading[type] = false;
   if (tab === 'lists' && !stack.length) refreshMain();
 }
@@ -898,7 +1066,7 @@ async function loadForYou() {
     const rank = o => o.s * (0.4 + o.v / 10) * (0.25 + fit(o) * 1.5);
     out[type] = Object.values(score).sort((a, b) => rank(b) - rank(a)).map(o => o.it).slice(0, 60);
   }
-  db.disc = db.disc || {}; db.disc.fy = { v: 3, day: today(), sig: tasteSig(), ...out }; save();
+  db.disc = db.disc || {}; db.disc.fy = { v: 3, day: today(), sig: tasteSig(), ...out }; save('disc');
   discLoading.fy = false;
   if (tab === 'lists' && !stack.length) refreshMain();
 }
@@ -941,7 +1109,7 @@ async function moreFy(t, sc) {
   st.busy = false;
   if (!add.length) return;
   // Добавляем и в сохранённую ленту — чтобы при перерисовке догруженное не пропадало
-  const fy = (db.disc || {}).fy; if (fy && fy[t]) { fy[t].push(...add); save(); }
+  const fy = (db.disc || {}).fy; if (fy && fy[t]) { fy[t].push(...add); save('disc'); }
   fyMix[t].l.push(...add); fyMix[t].key = null;
   if (sc.isConnected) sc.insertAdjacentHTML('beforeend', add.map(tile).join(''));
 }
@@ -1007,7 +1175,7 @@ function swipeCol(w, type) {
       if (dx < 0) { (db.favCols = db.favCols || []).push(k); toast('Добавлено в избранные подборки'); }
       else if (def.own) {
         db.myCols = (db.myCols || []).filter(x => x.id !== i); db.favCols = (db.favCols || []).filter(x => x !== k);
-        const dc = db.disc && db.disc[type]; if (dc) dc.cols = dc.cols.filter(x => x.i !== i); toast('Коллекция удалена');
+        const dc = db.disc && db.disc[type]; if (dc) { dc.cols = dc.cols.filter(x => x.i !== i); save('disc'); } toast('Коллекция удалена');
       } else { (db.hiddenCols = db.hiddenCols || []).push(k); toast('Коллекция удалена'); }
       save(); if (colMix[type]) colMix[type] = colMix[type].filter(x => x !== i); refreshMain();
     }, 200);
@@ -1077,7 +1245,7 @@ async function createCollection() {
   if (!def) return toast('Ничего не нашлось. Попробуй другими словами');
   (db.myCols = db.myCols || []).push(def);
   const t = def.type; db.disc = db.disc || {};
-  const dc = db.disc[t] = db.disc[t] || { v: 9, day: '', cols: [] }; dc.cols.push({ i: def.id, items });
+  const dc = db.disc[t] = db.disc[t] || { v: 9, day: '', cols: [] }; dc.cols.push({ i: def.id, items }); discDirty = true;
   save();
   // Новая — сразу первой в этом заходе; дальше меняется, как остальные. Если она другого типа — переключаемся на него
   if (colMix[t]) colMix[t].unshift(def.id);
@@ -1108,7 +1276,7 @@ function openCollection(i) {
       if (t.dataset.delcol) {
         if (!await ask({ title: 'Удалить коллекцию?', text: `«${def.t}» пропадёт из подборок.`, ok: 'Удалить', danger: true })) return;
         db.myCols = (db.myCols || []).filter(x => x.id !== i); db.favCols = (db.favCols || []).filter(k => k !== favKey(type, i));
-        const dc = db.disc && db.disc[type]; if (dc) dc.cols = dc.cols.filter(x => x.i !== i);
+        const dc = db.disc && db.disc[type]; if (dc) { dc.cols = dc.cols.filter(x => x.i !== i); save('disc'); }
         save(); popLayer(L); toast('Коллекция удалена');
       }
     };
@@ -1168,7 +1336,7 @@ async function openOscar() {
       if (!navigator.onLine || !db.key) { box.innerHTML = bar + `<div class="empty">Этот год откроется, когда будет интернет.</div>`; return; }
       box.innerHTML = bar + `<div class="empty">Загружаю…</div>`;
       const got = await Promise.all(ids.map(([id]) => api('/movie/' + id).then(d => fromApi(d, 'movie')).catch(() => null)));
-      cache[y] = got.filter(Boolean); save();
+      cache[y] = got.filter(Boolean); save('disc');
       if (oscarYear !== y) return;
     }
     cache[y].forEach(x => pool[uid(x.type, x.id)] = pool[uid(x.type, x.id)] || x);
@@ -1201,6 +1369,7 @@ function popLayer(L = topLayer()) {
   const i = stack.indexOf(L); if (i < 0) return;
   stack.splice(i, 1); L.el.classList.remove('open'); setTimeout(() => L.el.remove(), 320);
   const t = topLayer();
+  if (t && t.kind === 'item') relink(uid(t.it.type, t.it.id));
   cur = t && t.kind === 'item' ? t.it : null; openSeason = t ? t.openSeason : null;
   if (t && t.kind === 'item') renderSheet(); // свежие отметки, прокрутка сохраняется
   if (t && t.redraw) t.redraw();
@@ -1301,7 +1470,7 @@ function renderSheet() {
   const na = airedSeasons(it).length;
   const meta = [it.year, it.type === 'tv' ? 'сериал' : 'фильм', it.type === 'tv' && it.seasons ? na + ' ' + plural(na, 'сезон', 'сезона', 'сезонов') : it.runtime ? Math.floor(it.runtime / 60) + ' ч ' + it.runtime % 60 + ' мин' : ''].filter(Boolean).join(' · ');
   let h = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="hero"><div class="poster">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : esc(it.title)}<a class="play" href="${trailerUrl(it)}" target="_blank" rel="noopener" aria-label="Трейлер на YouTube"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a></div><h2>${esc(it.title)}</h2><div class="s">${meta}</div>${(st => st ? `<div class="status ${st.c}">${dot(st)}${st.t}</div>` : '')(tvState(it) || movieState(it))}</div>
+  <div class="hero">${p ? `<i class="bd" style="background-image:url('${esc(p)}')"></i>` : ''}<div class="poster">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : esc(it.title)}<a class="play" href="${trailerUrl(it)}" target="_blank" rel="noopener" aria-label="Трейлер на YouTube"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a></div><h2>${esc(it.title)}</h2><div class="s">${meta}</div>${(st => st ? `<div class="status ${st.c}">${dot(st)}${st.t}</div>` : '')(tvState(it) || movieState(it))}</div>
   <div class="body"><div class="btns"><button data-st="want" class="${it.status === 'want' || it.status === 'watching' ? 'on' : ''}">${it.status === 'watching' ? 'Смотрю' : 'Посмотрю'}</button><button data-st="watched" class="${it.status === 'watched' ? 'on' : ''}">Просмотрено</button></div>`;
   if (own) h += `<div class="chips folders" style="margin-top:14px">${(db.folders || []).map(f => `<button data-tofolder="${f.id}" class="${f.items.includes(uid(it.type, it.id)) ? 'on' : ''}">${esc(f.name)}</button>`).join('')}<button data-tofolder="new" class="add" aria-label="Новая подборка">＋</button></div>`;
   if (it.type === 'tv') {
@@ -1333,8 +1502,24 @@ function renderSheet() {
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 function keep(it) {
   const id = uid(it.type, it.id);
-  if (!db.items[id]) { it.addedAt = Date.now(); db.items[id] = it; cachePoster(it.poster); }
-  it.touchedAt = Date.now(); save();
+  const own = db.items[id];
+  if (!own) { it.addedAt = Date.now(); db.items[id] = it; cachePoster(it.poster); }
+  // Та же карточка могла быть открыта дважды (карточка → актёр → она же) — отметка идёт в запись из списка, а не в её копию
+  else if (own !== it) Object.assign(own, it, { addedAt: own.addedAt });
+  // Добавил сам — значит, больше не спрятано, иначе в списке его не видно
+  if (db.hiddenItems) delete db.hiddenItems[id];
+  relink(id);
+  db.items[id].touchedAt = Date.now(); save();
+}
+// Открытые карточки этого фильма переводим на запись из списка (или на чистую копию, если его убрали)
+function relink(id) {
+  const own = db.items[id];
+  stack.forEach(l => {
+    if (!l.it || uid(l.it.type, l.it.id) !== id || l.it === own) return;
+    const was = l.it;
+    if (own) l.it = own; else if (was.status) { l.it = { ...was, status: undefined, seen: {}, rating: undefined }; delete l.it.addedAt; }
+    if (cur === was) cur = l.it;
+  });
 }
 // Повторное нажатие на выбранную кнопку убирает из списков
 function removeItem(it) {
@@ -1411,25 +1596,47 @@ function statsHtml() {
     ${st.makers.length ? `<div class="sec">Любимые режиссёры и создатели</div>${ppl(st.makers)}` : ''}
     ${!st.actors.length && !st.makers.length ? `<p style="margin:18px 0 0">Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.</p>` : ''}</div>`;
 }
+// Спрятанные — отдельный экран: постеры, поиск по названию, «Вернуть»
+function openHidden() {
+  const L = pushLayer('hidden', true), el = L.el; let q = '';
+  const items = () => Object.values(db.hiddenItems || {}).sort((a, b) => b.at - a.at);
+  const draw = () => {
+    const all = items(), l = all.filter(x => !q || (x.title || '').toLowerCase().includes(q));
+    el.querySelector('.pagehead .s').textContent = all.length ? 'Их нет в поиске, подборках и списках · ' + all.length : '';
+    el.querySelector('#hgrid').innerHTML = l.length ? `<div class="grid hgrid">${l.map(x => { const p = poster(x.poster); return `<div class="tile"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="t">${esc(x.title)}</div><div class="s">${x.year || ''}${x.type === 'tv' ? ' · сериал' : ''}</div><button class="ret" data-unhide="${uid(x.type, x.id)}">Вернуть</button></div>`; }).join('')}</div>`
+      : `<div class="empty">${q ? 'Такого среди спрятанных нет.' : 'Пока ничего не спрятано.<br>Кнопка «Спрятать» — внизу карточки фильма.'}</div>`;
+  };
+  el.innerHTML = closeBtn('hx') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><h2>Спрятанные</h2><div class="s"></div></div>${items().length > 9 ? '<input class="search" type="search" placeholder="Найти по названию" autocomplete="off">' : ''}<div id="hgrid"></div></div>`;
+  const inp = el.querySelector('.search'); if (inp) inp.addEventListener('input', () => { q = inp.value.trim().toLowerCase(); draw(); });
+  L.onButton = t => { const k = t.dataset.unhide; if (!k) return; const x = db.hiddenItems[k]; delete db.hiddenItems[k]; save(); draw(); toast(`«${x.title}» снова показывается`); };
+  draw();
+}
+const genSum = () => { const l = GENRES.filter(g => (db.offGenres || []).includes(g.k)); return l.length ? 'Скрыто: ' + l.map(g => g.t).join(', ') : 'Ничего не скрыто'; };
 async function openSettings() {
   const L = topLayer() && topLayer().kind === 'settings' ? topLayer() : pushLayer('settings');
   let est = '';
   try { const e = await navigator.storage.estimate(); est = `Приложение занимает около ${(e.usage / 1048576).toFixed(1)} МБ.`; } catch {}
   const n = Object.keys(db.items).length, hid = Object.values(db.hiddenItems || {}).sort((a, b) => b.at - a.at);
-  const y = L.el.scrollTop;
+  // При возврате из «Спрятанных» перерисовываем: число могло измениться
+  L.redraw = openSettings;
+  const y = L.el.scrollTop, opened = [...L.el.querySelectorAll('details[open]')].map(d => d.dataset.d);
   L.el.innerHTML = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><h2 style="margin:0 0 18px">Настройки</h2>${statsHtml()}
-  <div class="card"><p>Ключ TMDB нужен для поиска, подборок и обложек. Бесплатно: зарегистрируйся на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> → Настройки → API. Подойдёт «API Key» или «API Read Access Token».</p>
-  <input class="field" id="key" placeholder="Вставь ключ" value="${esc(db.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="wide" id="savekey">Сохранить ключ</button></div>
-  <div class="card"><p>Что показывать в «Посмотрю» и «Просмотрено». Белое — показывается. Нажми, чтобы спрятать или вернуть.</p><div class="chips"><button data-show="hideFolders" class="${db.hideFolders ? '' : 'on'}">Мои подборки</button><button data-show="hideAir" class="${db.hideAir ? '' : 'on'}">Идёт / Закончен</button></div></div>
-  <div class="card"><p>Что выше в «Посмотрю → Сериалы»</p><div class="chips"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">Хочу посмотреть</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">Начал смотреть</button></div></div>
-  <div class="card"><p>Скрытые жанры — пропадают из поиска, подборок и фильмографий актёров. Твои списки не трогаются.</p><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></div>
-  <div class="card"><p>Скрытые страны — их фильмы и сериалы пропадают так же, как скрытые жанры.</p><details class="ctry"><summary><span data-ctrysum>${ctrySum()}</span><span class="chev">›</span></summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details></div>
+  <h3 class="sech">Списки</h3>
+  <div class="card"><b class="lbl" style="font-weight:400">Показывать над списками</b><div class="chips"><button data-show="hideFolders" class="${db.hideFolders ? '' : 'on'}">Мои подборки</button><button data-show="hideAir" class="${db.hideAir ? '' : 'on'}">Идёт / Закончен</button></div>
+  <b class="lbl" style="font-weight:400">Что выше в «Сериалах»</b><div class="chips"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">Хочу посмотреть</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">Начал смотреть</button></div></div>
   <div class="card"><button class="swrow" data-allstud="1"><span>Показывать все студии в карточке<small>Выключено — только главная</small></span><i class="sw ${db.allStudios ? 'on' : ''}"></i></button></div>
-  <div class="card"><p>Спрятанные фильмы и сериалы${hid.length ? ' · ' + hid.length : ''}</p>${hid.length ? hid.map(x => `<div class="hrow"><span>${esc(x.title)}<small>${x.year || ''}${x.type === 'tv' ? ' · сериал' : ''}</small></span><button data-unhide="${uid(x.type, x.id)}">Вернуть</button></div>`).join('') : '<p style="margin:0">Пока ничего. Спрятать можно кнопкой внизу карточки.</p>'}</div>
-  <div class="card"><p>В списках ${n}. ${est}</p><p>Все данные хранятся только на этом телефоне. Если удалить иконку приложения, они пропадут — поэтому иногда сохраняй копию (например, в iCloud Drive).</p>
+  <h3 class="sech">Не показывать</h3>
+  <div class="card"><details class="ctry" data-d="g"><summary><span>Жанры<small data-gensum>${genSum()}</small></span><span class="chev">›</span></summary><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></details>
+  <details class="ctry" data-d="c"><summary><span>Страны<small data-ctrysum>${ctrySum()}</small></span><span class="chev">›</span></summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details>
+  <button class="navrow" id="hidlist"><span>Спрятанные вручную<small>${hid.length ? 'Посмотреть и вернуть' : 'Пока ничего. Кнопка «Спрятать» — внизу карточки'}</small></span><span class="num">${hid.length || ''}</span><span class="chev">›</span></button></div>
+  <h3 class="sech">Данные</h3>
+  <div class="card"><p>В списках ${n}. ${est} Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. Иногда сохраняй копию, например в iCloud Drive.</p>
   <button class="wide" id="exp">Сохранить копию</button><button class="wide" id="imp">Восстановить из копии</button></div>
+  <div class="card"><details class="ctry" data-d="k" ${db.key ? '' : 'open'}><summary><span>Ключ TMDB<small>${db.key ? 'Подключён' : 'Нужен для поиска, подборок и обложек'}</small></span><span class="chev">›</span></summary><p>Бесплатно: зарегистрируйся на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> → Настройки → API. Подойдёт «API Key» или «API Read Access Token».</p>
+  <input class="field" id="key" placeholder="Вставь ключ" value="${esc(db.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="wide" id="savekey">Сохранить ключ</button></details></div>
   <p style="color:var(--muted);font-size:12px;text-align:center;line-height:1.5"><span id="ver"></span>Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.</p></div>`;
+  opened.forEach(k => { const d = L.el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; });
   L.el.scrollTop = y;
   // Какая версия сейчас на телефоне — по названию кэша (чтобы проверить, дошло ли обновление)
   caches.keys().then(k => { const v = k.find(x => /^kino-v\d+$/.test(x)), el = L.el.querySelector('#ver'); if (v && el) el.textContent = 'Версия ' + v.slice(6) + '. '; }).catch(() => {});
@@ -1477,7 +1684,8 @@ function layerClick(e, L) {
   if (t.dataset.pname !== undefined) return openPerson(+t.dataset.pid || 0, t.dataset.pname);
   if (L.onButton) return L.onButton(t);
   if (L.kind !== 'item' && L.kind !== 'settings') return;
-  if (t.id === 'savekey') { db.key = $('#key').value.trim(); db.showsChecked = 0; db.disc = null; save(); results = null; toast('Ключ сохранён'); syncAll(); return; }
+  if (t.id === 'savekey') { db.key = $('#key').value.trim(); db.showsChecked = 0; db.disc = null; save('disc'); results = null; toast('Ключ сохранён'); syncAll(); return; }
+  if (t.id === 'hidlist') return openHidden();
   if (t.id === 'exp') return exportData();
   if (t.id === 'imp') return $('#file').click();
   if (t.dataset.tofolder) {
@@ -1501,12 +1709,11 @@ function layerClick(e, L) {
       if (!stack.length) refreshMain();
     }); return;
   }
-  if (t.dataset.unhide) { delete db.hiddenItems[t.dataset.unhide]; save(); openSettings(); return; }
   if (t.dataset.order) { db.watchingFirst = t.dataset.order === '1'; save(); t.parentNode.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b === t)); refreshMain(); return; }
   if (t.dataset.show) { const k = t.dataset.show; db[k] = !db[k]; save(); t.classList.toggle('on', !db[k]); refreshMain(); return; }
   if (t.dataset.allstud) { db.allStudios = !db.allStudios; save(); t.querySelector('.sw').classList.toggle('on', db.allStudios); return; }
   if (t.dataset.ctry) { const k = t.dataset.ctry, off = db.offLangs = db.offLangs || [], i = off.indexOf(k); if (i >= 0) off.splice(i, 1); else off.push(k); save(); results = null; colMix = {}; t.classList.toggle('on'); t.closest('details').querySelector('[data-ctrysum]').textContent = ctrySum(); return; }
-  if (t.dataset.genre) { const k = t.dataset.genre, off = db.offGenres = db.offGenres || [], i = off.indexOf(k); if (i >= 0) off.splice(i, 1); else off.push(k); save(); results = null; t.classList.toggle('on'); return; }
+  if (t.dataset.genre) { const k = t.dataset.genre, off = db.offGenres = db.offGenres || [], i = off.indexOf(k); if (i >= 0) off.splice(i, 1); else off.push(k); save(); results = null; t.classList.toggle('on'); t.closest('details').querySelector('[data-gensum]').textContent = genSum(); return; }
   if (t.dataset.st) return setStatus(t.dataset.st);
   if (t.dataset.season) { const n = +t.dataset.season; openSeason = openSeason === n ? null : n; renderSheet(); return; }
   if (t.dataset.ep) { const [s, ep] = t.dataset.ep.split(':').map(Number); toggleEp(cur, s, ep); renderSheet(); return; }
@@ -1578,7 +1785,8 @@ addEventListener('online', () => { syncAll(); if (tab === 'search') doSearch(); 
 addEventListener('offline', () => { if (tab === 'search') renderResults(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-render(); syncAll();
+// Сначала собираем данные, потом рисуем: иначе у сериалов на миг не будет серий
+hydrate().then(() => { moveUnfinished(); refreshMain(); syncAll(); });
 </script>
 </body>
 </html>
