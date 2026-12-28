@@ -314,6 +314,101 @@ nav button.on .f{fill:currentColor}
 nav button.on .k{stroke:#1c1f29}
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);z-index:4;pointer-events:none;background:linear-gradient(transparent,rgba(8,9,13,.85))}
 main{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+/* ---------- v85: поиск отдельно, подбор свайпами ---------- */
+nav{padding:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;gap:10px;pointer-events:none}
+nav .cap,nav .solo{pointer-events:auto;border:1px solid rgba(255,255,255,.1);border-radius:31px;background:rgba(28,31,41,.76);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+nav .cap{flex:1;min-width:0;display:flex;padding:5px}
+nav .solo{flex:none;width:62px;height:62px}
+nav .solo svg{width:26px;height:26px}
+nav .solo.on{background:rgba(58,62,76,.86)}
+/* ---------- v86: вид поиска ---------- */
+/* Экран подсвечен постером верхней карточки или первого найденного */
+body[data-tab=search]{background:none}
+#amb{position:fixed;inset:0;z-index:-1;overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none}
+body[data-tab=search] #amb{opacity:1}
+#amb i{position:absolute;inset:-70px;background-size:cover;background-position:center 30%;filter:blur(48px) saturate(1.5) brightness(.62);opacity:0;transition:opacity .7s}
+#amb i.on{opacity:1}
+#amb::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(8,9,13,.5),rgba(8,9,13,.22) 38%,rgba(8,9,13,.8))}
+/* В результатах фон темнее, а под строкой поиска — мягкая тень, чтобы постеры не спорили с часами и полем */
+body[data-tab=search]:not(:has(.deck)) #amb::after{background:linear-gradient(rgba(8,9,13,.66),rgba(8,9,13,.6) 40%,rgba(8,9,13,.86))}
+body[data-tab=search]:not(:has(.deck)) .sbox::before{content:'';position:absolute;z-index:-1;left:-16px;right:-72px;top:calc(-22px - env(safe-area-inset-top));height:calc(env(safe-area-inset-top) + 92px);background:linear-gradient(rgba(8,9,13,.92) 62%,transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+body[data-tab=search].scr .sbox::before{opacity:1!important}
+body[data-tab=search] header{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
+body[data-tab=search] #gear{pointer-events:auto}
+/* Стекло: поле поиска, шестерёнка, переключатель, кнопки */
+body[data-tab=search] #gear,body[data-tab=search] .search,.dtop .seg,.dacts button{background:rgba(120,126,146,.2);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 20px rgba(0,0,0,.18)}
+body[data-tab=search] #gear{border-radius:50%}
+body[data-tab=search] main{padding-top:calc(env(safe-area-inset-top) + 22px)}
+body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 22px);z-index:4;margin:0 56px 14px 0}
+.sbox .search{height:44px;border:0;border-radius:22px;padding-left:44px;font-size:17px}
+.sbox .search::placeholder{color:rgba(243,244,247,.55)}
+.sbox .search:focus{box-shadow:inset 0 0 0 1.5px rgba(224,187,140,.65)}
+.sbox .mag{position:absolute;left:15px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:rgba(243,244,247,.6);pointer-events:none;z-index:1}
+.clr span{background:rgba(255,255,255,.2)}
+.deck{--bot:max(14px,calc(env(safe-area-inset-bottom) - 8px));display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top) - 80px - var(--bot) - 78px);height:calc(100dvh - env(safe-area-inset-top) - 80px - var(--bot) - 78px);min-height:380px}
+.dtop{flex:none;margin-bottom:14px}
+.dtop .seg{margin:0;height:40px;padding:3px;border-radius:20px}
+.dtop .seg button{height:34px;border-radius:17px;color:rgba(243,244,247,.7);font-weight:500}
+.dtop .seg button.on{background:rgba(255,255,255,.2);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+/* Стопка: следующие карточки выглядывают снизу и подрастают, пока верхнюю тянут */
+.dcards{--p:0;position:relative;flex:1;min-height:0;margin-bottom:34px}
+.dcard{position:absolute;inset:0;z-index:3;border-radius:28px;overflow:hidden;background:#15171f;box-shadow:0 22px 50px rgba(0,0,0,.42);transform-origin:50% 100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;will-change:transform;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .28s}
+.dcard.n1{z-index:2;transform:translateY(calc(10px - 10px*var(--p))) scale(calc(.93 + .07*var(--p)))}
+.dcard.n2{z-index:1;transform:translateY(calc(20px - 10px*var(--p))) scale(calc(.86 + .07*var(--p)))}
+.dcard.n1,.dcard.n2{pointer-events:none}
+.dcard::before{content:'';position:absolute;inset:0;z-index:1;background:#000;opacity:0;transition:opacity .28s;pointer-events:none}
+.dcard.n1::before{opacity:calc(.35 - .35*var(--p))}
+.dcard.n2::before{opacity:.6}
+.dcard::after{content:'';position:absolute;inset:0;z-index:5;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);pointer-events:none}
+.dcard.n1::after,.dcard.n2::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.dcard.fly{pointer-events:none;z-index:6}
+.dcard img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}
+.dcard .ph{position:absolute;inset:0;display:grid;place-items:center;padding:30px 30px 34%;text-align:center;color:var(--muted);font-size:20px;font-weight:600}
+.dinfo{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:110px 20px 22px;background:linear-gradient(transparent,rgba(6,7,11,.5) 34%,rgba(6,7,11,.88) 68%,rgba(6,7,11,.94));pointer-events:none}
+.dinfo h2{margin:0;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.8px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dinfo p{margin:7px 0 0;font-size:15px;line-height:1.35;color:rgba(243,244,247,.78)}
+.dinfo .why{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:12px;padding:5px 13px 5px 5px;border-radius:13px;background:rgba(255,255,255,.13);font-size:14px;color:#fff}
+.why img{flex:none;width:24px;height:34px;border-radius:7px;object-fit:cover}
+.why span{padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Куда улетит карточка: оттенок и круглый знак по центру */
+.stamp{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:12%;opacity:0;font-size:22px;font-weight:700;letter-spacing:-.3px;color:#fff;pointer-events:none}
+.stamp i{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#0b0d12;box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.stamp svg{width:44px;height:44px}
+.stamp.want{background:rgba(120,82,34,.55)}.stamp.want i{background:var(--gold)}
+.stamp.watched{background:rgba(18,92,60,.55)}.stamp.watched i{background:var(--green)}
+.stamp.skip{background:rgba(20,22,30,.62)}.stamp.skip i{background:#e7eaf1}
+.dacts{display:flex;align-items:center;justify-content:center;gap:16px;flex:none;height:62px;transition:opacity .2s}
+.dacts button{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;transition:transform .16s ease,background-color .16s,color .16s,opacity .2s}
+.dacts svg{width:27px;height:27px}
+.dacts .sm{width:44px;height:44px;color:rgba(243,244,247,.8)}
+.dacts .sm svg{width:20px;height:20px}
+.dacts button:disabled{opacity:.35}
+.dacts [data-dk=skip]{color:#fff}.dacts [data-dk=watched]{color:var(--green)}.dacts [data-dk=want]{color:var(--gold)}
+.dacts button:active{transform:scale(.9)}
+.dacts .hot{transform:scale(1.14)}
+.dacts [data-dk].hot{color:#0b0d12;background:#e7eaf1}.dacts [data-dk=watched].hot{background:var(--green)}.dacts [data-dk=want].hot{background:var(--gold)}
+.dcards .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;border-radius:28px;background:rgba(120,126,146,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:rgba(243,244,247,.78);font-size:17px}
+.dcards .empty .wide{width:auto;padding:0 22px;border:0;border-radius:23px;margin:0;background:rgba(255,255,255,.16);color:#fff}
+/* Пока грузится — мягкий перелив на месте карточек */
+.sk{position:relative;overflow:hidden;background:rgba(120,126,146,.16)}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.1) 50%,transparent 70%);animation:sk 1.3s infinite}
+@keyframes sk{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.dcards .sk{position:absolute;inset:0;border-radius:28px}
+.skrow{display:flex;gap:12px;overflow:hidden;margin-top:26px}
+.skrow .sk{flex:none;width:124px;height:186px;border-radius:14px}
+.besth{height:176px;border-radius:24px}
+/* Лучшее совпадение — крупно, остальное лентами ниже */
+.best{display:flex;gap:16px;width:100%;padding:12px;margin:0 0 26px;border-radius:24px;text-align:left;background:rgba(120,126,146,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 34px rgba(0,0,0,.25)}
+.best .poster{flex:none;width:102px;height:153px;aspect-ratio:auto;border-radius:15px}
+.best .bi{flex:1;min-width:0;align-self:center}
+.best b{display:block;font-size:22px;line-height:1.14;font-weight:700;letter-spacing:-.5px;overflow-wrap:anywhere}
+.best small{display:block;margin-top:5px;font-size:14px;color:rgba(243,244,247,.72)}
+.best small.st{color:var(--gold);font-weight:600}
+.best p{margin:8px 0 0;font-size:14px;line-height:1.4;color:rgba(243,244,247,.72);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body[data-tab=search] .shelf h3{font-size:21px}
+body[data-tab=search] .tile .s{color:rgba(243,244,247,.6)}
+@media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts{height:54px}.dacts button{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.dcard,#amb i,.dacts button{transition:none}.sk::after{animation:none}}
 #toast{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 /* Карточка: мягкий свет от постера */
 .layer{overflow-x:hidden}
@@ -361,12 +456,15 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
 <header><h1 id="title"></h1>
 <button class="iconbtn" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
+<div id="amb" aria-hidden="true"><i></i><i></i></div>
 <main id="main"></main>
 <nav>
+<div class="cap">
 <button data-tab="want" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="f" d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z"/></svg>Посмотрю</button>
 <button data-tab="watched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="f" cx="12" cy="12" r="9"/><path class="k" d="m8 12.3 2.8 2.7L16 9.5"/></svg>Просмотрено</button>
 <button data-tab="lists"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect class="f" x="3.5" y="8" width="17" height="12.5" rx="2.5"/><path d="M6 5h12M8.5 2.2h7"/></svg>Подборки</button>
-<button data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg>Поиск</button>
+</div>
+<button data-tab="search" class="solo" aria-label="Поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg></button>
 </nav>
 <div id="toast"></div>
 <div id="dlg"></div>
@@ -378,7 +476,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let db = load(), tab = 'want', query = '', results = null, searchTimer;
 // Перенос: досмотренные, но не завершённые сериалы — из «Просмотрено» в «Начал смотреть»
 const moveUnfinished = () => Object.values(db.items).forEach(i => { if (i.type === 'tv' && i.status === 'watched' && i.tvStatus && !/Ended|Canceled/.test(i.tvStatus)) i.status = 'watching'; });
-const seg = { want: 'tv', watched: 'movie', lists: 'movie' }; // при открытии — «Посмотрю → Сериалы»
+const seg = { want: 'tv', watched: 'movie', lists: 'movie', search: 'movie' }; // при открытии — «Посмотрю → Сериалы»
 const pool = {}; // всё, что пришло из TMDB (поиск, подборки) — чтобы открыть карточку
 
 function load() {
@@ -526,6 +624,7 @@ async function loadDetails(it) {
     it.tvStatus = d.status || '';
     if (it.status === 'watched' && it.tvStatus && !tvDone(it)) it.status = 'watching';
     it.lastAir = d.last_air_date || '';
+    if (it.markAll) { if (it.status !== 'want') it.markLate = true; delete it.markAll; }
     const ne = d.next_episode_to_air;
     it.next = ne && ne.air_date ? { date: ne.air_date, s: ne.season_number, e: ne.episode_number } : null;
     // Расписание сезонов, которые ещё выходят или скоро выйдут, обновляем; старые храним как есть
@@ -533,6 +632,8 @@ async function loadDetails(it) {
     for (const s of it.seasons) if (!s.date || s.date > addDays(-150)) delete it.eps[s.n];
     const up = it.seasons.find(s => !aired(s)); if (up) await loadEps(it, up.n).catch(() => {});
   }
+  // Отмечен «Просмотрено» в подборе, когда сезонов ещё не было: отмечаем все вышедшие серии
+  if (it.markLate) { delete it.markLate; it.seen = {}; airedSeasons(it).forEach(s => it.seen[s.n] = Array.from({ length: airedCount(it, s) }, (_, i) => i + 1)); afterEpisodes(it); }
   it.details = Date.now(); it.dv = DV;
 }
 
@@ -653,7 +754,7 @@ function afterEpisodes(it) {
 
 // ---------- Экраны ----------
 // У «Посмотрю» и «Просмотрено» заголовка нет — по просьбе Андрея
-const names = { want: '', watched: '', lists: 'Подборки', search: 'Поиск' };
+const names = { want: '', watched: '', lists: 'Подборки', search: '' };
 function setTab(t) {
   if (t === 'lists' && tab !== 'lists') { fyMix = {}; colMix = {}; for (const k in fyMore) delete fyMore[k]; }
   tab = t; document.body.dataset.tab = t; $('#title').textContent = names[t];
@@ -760,12 +861,12 @@ function render() {
   } else if (tab === 'lists') {
     renderShelves();
   } else {
-    m.innerHTML = `<div class="sbox"><input class="search" id="q" type="search" placeholder="Фильм или сериал" value="${esc(query)}" autocomplete="off"><button class="clr${query ? ' on' : ''}" id="clr" aria-label="Стереть"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div><div id="res"></div>`;
-    $('#q').addEventListener('input', e => { query = e.target.value; $('#clr').classList.toggle('on', !!query); clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 350); });
+    m.innerHTML = `<div class="sbox"><svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg><input class="search" id="q" type="search" placeholder="Фильм или сериал" value="${esc(query)}" autocomplete="off"><button class="clr${query ? ' on' : ''}" id="clr" aria-label="Стереть"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div><div id="res"></div>`;
+    $('#q').addEventListener('input', e => { query = e.target.value; $('#clr').classList.toggle('on', !!query); clearTimeout(searchTimer); if (!query.trim()) return doSearch(); if (deckOn()) { results = null; renderResults(); } searchTimer = setTimeout(doSearch, 350); });
     // Крестик стирает текст; клавиатура остаётся открытой для нового запроса
     $('#clr').addEventListener('pointerdown', e => e.preventDefault());
     $('#clr').addEventListener('click', () => { query = ''; $('#q').value = ''; $('#clr').classList.remove('on'); $('#q').focus(); clearTimeout(searchTimer); doSearch(); });
-    renderResults(); if (!results) doSearch();
+    renderResults(); if (query.trim() && !results) doSearch();
   }
 }
 // Свои подборки: общий список, показываются в «Посмотрю» и «Просмотрено»
@@ -809,9 +910,11 @@ async function editFolder() {
 function needKey() { return `<div class="empty">Нужен бесплатный ключ TMDB.<br>Добавь его в настройках (шестерёнка вверху).</div>`; }
 function renderResults() {
   const el = $('#res'); if (!el) return;
+  // Пусто в строке — подбор свайпами; начал писать — только поиск
+  if (!query.trim()) return renderDeck();
   if (!db.key) { el.innerHTML = needKey(); return; }
   if (!navigator.onLine) { el.innerHTML = `<div class="empty">Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.</div>`; return; }
-  if (results === null) { el.innerHTML = `<div class="empty">Загрузка…</div>`; return; }
+  if (results === null) { el.innerHTML = `<div class="sk besth"></div><div class="skrow">${'<div class="sk"></div>'.repeat(3)}</div>`; return; }
   if (results.error) { el.innerHTML = `<div class="empty">${results.error}</div>`; return; }
   // Нашлось по названию, но скрыто настройками — показываем отдельно, а не молчим
   const hid = query.trim() ? results.list.filter(x => !visible([x]).length && near(query, x) >= 0.6).slice(0, 12) : [];
@@ -822,8 +925,23 @@ function renderResults() {
     // Каждая группа — одна лента: первые видно сразу, остальное листается вправо
     const row = (t, l) => `<div class="shelf"><h3>${t}<span class="cnt">${l.length}</span></h3><div class="scroller">${l.map(tile).join('')}</div></div>`;
     return (mv.length ? row('Фильмы', mv) : '') + (tv.length ? row('Сериалы', tv) : ''); };
-  el.innerHTML = (query.trim() ? '' : `<p class="count">Популярное за неделю</p>`) + groups(results.list) + hidHtml
+  const main = visible(results.list), best = main[0]; if (best) ambient(best);
+  el.innerHTML = (best ? bestCard(best) : '') + groups(main.slice(1)) + hidHtml
     + (visible(results.maybe).length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? 'Возможно, ты искал' : 'Точного совпадения нет. Возможно, ты искал:'}</p>${groups(results.maybe)}` : '');
+}
+// Лучшее совпадение: крупная карточка с описанием
+function bestCard(x) {
+  const id = uid(x.type, x.id), own = db.items[id], p = poster(x.poster), g = genresOf(x); pool[id] = pool[id] || x;
+  return `<button class="best" data-open="${id}"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}</div><div class="bi"><b>${esc(x.title)}</b><small>${[x.type === 'tv' ? 'Сериал' : 'Фильм', x.year, g].filter(Boolean).map(esc).join(' · ')}</small>${own ? `<small class="st">${statusName(own.status)}</small>` : ''}${x.overview ? `<p>${esc(x.overview)}</p>` : ''}</div></button>`;
+}
+// Свет от постера на весь экран поиска: два слоя сменяют друг друга
+addEventListener('scroll', () => document.body.classList.toggle('scr', scrollY > 6), { passive: true });
+let ambSrc = '';
+function ambient(x) {
+  const src = x ? poster(x.poster, 'w92') : ''; if (src === ambSrc) return; ambSrc = src;
+  const [a, b] = document.querySelectorAll('#amb i'), on = a.classList.contains('on') ? a : b, off = on === a ? b : a;
+  if (!src) { on.classList.remove('on'); return; }
+  const im = new Image(); im.onload = () => { if (ambSrc !== src) return; off.style.backgroundImage = `url("${src.replace(/["\\]/g, '')}")`; off.classList.add('on'); on.classList.remove('on'); }; im.src = src;
 }
 const votes = {}; // сколько оценок у найденного: известное — выше
 const pick = d => (d.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => { const it = fromApi(x); it.orig = x.original_title || x.original_name || ''; votes[uid(it.type, it.id)] = x.vote_count || 0; return it; });
@@ -861,10 +979,10 @@ function cleanQ(q) {
 const baseQ = q => cleanQ(q).replace(/\s+(часть\s+\S+|part\s+\S+|\d+|i{1,3}|iv|v|vi)$/, '');
 const near = (q, x) => Math.max(...[q, cleanQ(q)].flatMap(v => [sim(v, x.title), sim(v, x.orig || '')]));
 async function doSearch() {
+  if (!query.trim()) { results = null; return renderResults(); }
   if (!db.key || !navigator.onLine) return renderResults();
   const q = query.trim(); results = null; renderResults();
   try {
-    if (!q) { const d = await api('/trending/all/week'); if (query.trim()) return; results = { list: pick(d), maybe: [] }; renderResults(); return; }
     const find = (kind, v) => api('/search/' + kind, { query: v, include_adult: 'false' }).then(d => pick(kind === 'multi' ? d : { results: (d.results || []).map(x => ({ ...x, media_type: kind })) }));
     // Несколько запросов сразу; часть может не ответить — показываем то, что пришло
     const all = async jobs => { const r = await Promise.allSettled(jobs), ok = r.filter(x => x.status === 'fulfilled'); if (!ok.length && r.length) throw r[0].reason; return ok.flatMap(x => x.value); };
@@ -997,6 +1115,159 @@ const TOP = [
 ];
 const listOf = (d, type) => (d.results || []).filter(x => (type || x.media_type) === 'movie' || (type || x.media_type) === 'tv').map(x => fromApi(x, type));
 let discLoading = {};
+// ---------- Подбор свайпами: вкладка «Поиск», пока строка пустая ----------
+// Вправо — «Посмотрю», вверх — «Просмотрено», влево — пропустить. Рекомендации — от просмотренного
+const DK = { movie: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' }, tv: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' } };
+const dkBack = []; // последние решения — для кнопки «Вернуть»
+const DKN = { 28: 'боевик', 12: 'приключения', 16: 'мультфильм', 35: 'комедия', 80: 'криминал', 99: 'документальный', 18: 'драма', 10751: 'семейный', 14: 'фэнтези', 36: 'история', 27: 'ужасы', 10402: 'музыка', 9648: 'детектив', 10749: 'мелодрама', 878: 'фантастика', 53: 'триллер', 10752: 'военный', 37: 'вестерн', 10759: 'боевик и приключения', 10762: 'детский', 10764: 'реалити', 10765: 'фантастика и фэнтези', 10766: 'мыльная опера', 10768: 'война и политика' };
+const dayNo = () => Math.floor(Date.now() / 864e5);
+const deckOn = () => !!$('.deck');
+// Пропущенное возвращается через 90 дней
+const dkSkipped = id => dayNo() - ((db.skipped || {})[id] ?? -999) < 90;
+const dkFree = x => { const id = uid(x.type, x.id); return !db.items[id] && !dkSkipped(id) && !hiddenX(x); };
+const dkList = t => (DK[t].l || []).filter(dkFree);
+function dkSeeds(t) {
+  const mine = Object.values(db.items).filter(i => i.type === t && !hiddenMine(i));
+  // Незавершённый сериал после просмотра ждёт новый сезон в «Начал смотреть» — он тоже просмотрен
+  const seen = mine.filter(i => i.status === 'watched' || (i.status === 'watching' && seenCount(i))), src = seen.length ? seen : mine;
+  // Недавнее чаще впереди, но порядок каждый раз новый
+  const ord = [...src].sort((a, b) => (b.watchedAt || b.touchedAt || 0) - (a.watchedAt || a.touchedAt || 0)).map((i, n) => [Math.random() + n / src.length * 0.7, i]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  const out = []; for (let p = 1; p <= 10; p++) ord.forEach(i => out.push([i, p]));
+  if (!out.length) for (let p = 1; p <= 10; p++) out.push([null, p]);
+  return out;
+}
+async function dkFill(t) {
+  const d = DK[t]; if (d.busy || d.end || !db.key || !navigator.onLine) return;
+  d.busy = true; d.err = '';
+  if (!d.seeds) { d.seeds = dkSeeds(t); d.i = 0; }
+  const mine = Object.values(db.items).filter(i => i.type === t), prof = {};
+  mine.forEach(i => (i.g || []).forEach(g => prof[g] = (prof[g] || 0) + 1 / mine.length));
+  const have = new Set((d.l || []).map(x => x.id)), score = {};
+  try {
+    for (let round = 0; round < 6 && Object.keys(score).length < 14 && d.i < d.seeds.length; round++) {
+      const part = d.seeds.slice(d.i, d.i + 6);
+      const got = await Promise.allSettled(part.map(([i, page]) => i ? api('/' + t + '/' + i.id + '/recommendations', { page }) : api('/' + t + '/popular', { page })));
+      // Ни один запрос не прошёл — это связь или ключ; эти же фильмы спросим в следующий раз
+      if (got.every(x => x.status === 'rejected')) throw got[0].reason;
+      d.i += part.length;
+      got.forEach((g, n) => g.status === 'fulfilled' && (g.value.results || []).forEach((x, pos) => {
+        const it = fromApi(x, t);
+        if (have.has(it.id) || !dkFree(it) || !it.date || it.date > today() || (x.vote_count || 0) < 150) return;
+        const o = score[it.id] || (score[it.id] = { it, s: 0, v: x.vote_average || 0, best: 0, why: '', whyP: '' }), w = 1 - pos / 40;
+        o.s += w; if (part[n][0] && w > o.best) { o.best = w; o.why = part[n][0].title; o.whyP = part[n][0].poster || ''; }
+      }));
+    }
+    const fit = o => o.it.g.length ? o.it.g.reduce((a, g) => a + (prof[g] || 0), 0) / o.it.g.length : 0;
+    const rank = o => o.s * (0.4 + o.v / 10) * (0.25 + fit(o) * 1.5);
+    const add = Object.values(score).sort((a, b) => rank(b) - rank(a)).map(o => ({ ...o.it, why: o.why, whyP: o.whyP }));
+    d.l = dkList(t).concat(add); d.end = !add.length && d.i >= d.seeds.length;
+    // Колода остаётся на телефоне: при следующем открытии карточки видно сразу
+    db.disc = db.disc || {}; (db.disc.dk = db.disc.dk || {})[t] = d.l.slice(0, 60); save('disc');
+  } catch (e) { d.err = errText(e); }
+  d.busy = false;
+  // Верхнюю карточку под пальцем не трогаем: дорисовываем, только если колода была пустой или без следующей
+  if (deckOn() && seg.search === t && document.querySelectorAll('.dcards .dcard:not(.fly)').length < 3) drawCards();
+}
+const genresOf = x => (x.g || []).map(n => DKN[n]).filter(Boolean).slice(0, 2).join(', ');
+const dkIc = { skip: '<path d="M6 6l12 12M18 6 6 18"/>', watched: '<path d="m5 12.8 4.6 4.6L19.2 7"/>', want: '<path d="M7 4h10a1 1 0 0 1 1 1v15.2l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', back: '<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', info: '<path d="M12 11v6M12 7.2h.01"/><circle cx="12" cy="12" r="9"/>' };
+const dkSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dkIc[k]}</svg>`;
+function dkCard(x) {
+  const p = poster(x.poster, 'w500'), wp = x.whyP ? poster(x.whyP, 'w92') : '', st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
+  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p>${x.why ? `<div class="why">${wp ? `<img src="${wp}" alt="" onerror="this.remove()">` : ''}<span>Похоже на «${esc(x.why)}»</span></div>` : ''}</div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}</div>`;
+}
+function renderDeck() {
+  const el = $('#res'), t = seg.search, d = DK[t];
+  if (!db.key) { el.innerHTML = needKey(); return; }
+  if (!d.l) d.l = ((db.disc || {}).dk || {})[t] || null;
+  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts"><button class="sm" id="dkback" aria-label="Вернуть последнюю карточку">${dkSvg('back')}</button><button data-dk="skip" aria-label="Пропустить">${dkSvg('skip')}</button><button data-dk="watched" aria-label="Просмотрено">${dkSvg('watched')}</button><button data-dk="want" aria-label="Посмотрю">${dkSvg('want')}</button><button class="sm" id="dkinfo" aria-label="Подробнее">${dkSvg('info')}</button></div></div>`;
+  drawCards();
+}
+function drawCards() {
+  const box = $('.dcards'); if (!box) return;
+  const t = seg.search, d = DK[t], l = dkList(t), id = x => uid(x.type, x.id), show = l.slice(0, 3);
+  // Карточки, которые уже на экране, не рисуем заново, а поднимаем в стопке — картинка не мигает
+  const old = {}; box.querySelectorAll('.dcard:not(.fly)').forEach(e => old[e.dataset.dkid] = e);
+  box.querySelectorAll('.empty,.sk').forEach(e => e.remove()); box.style.setProperty('--p', 0);
+  show.forEach((x, n) => {
+    const k = id(x); pool[k] = pool[k] || x;
+    let e = old[k]; delete old[k];
+    if (!e) { box.insertAdjacentHTML('afterbegin', dkCard(x)); e = box.firstElementChild; }
+    e.classList.remove('top', 'n1', 'n2'); e.classList.add(['top', 'n1', 'n2'][n]);
+  });
+  Object.values(old).forEach(e => e.remove());
+  $('#dkback').disabled = !dkBack.length;
+  document.querySelectorAll('.dacts [data-dk],#dkinfo').forEach(b => { b.disabled = !l.length; b.classList.remove('hot'); });
+  if (l.length) ambient(l[0]);
+  else {
+    const off = !navigator.onLine, some = Object.keys(db.skipped || {}).some(k => k.startsWith(t + '-') && dkSkipped(k));
+    box.insertAdjacentHTML('afterbegin', !off && !d.err && !d.end ? '<div class="sk" role="status" aria-label="Подбираю"></div>' : `<div class="empty">${off ? 'Нет интернета. Новые карточки появятся, когда будет связь.' : d.err ? esc(d.err) + '<button class="wide" data-dkre="1">Попробовать ещё раз</button>' : 'Пока это всё, что нашлось по твоим спискам.' + (some ? '<button class="wide" data-dkre="2">Показать пропущенные</button>' : '')}</div>`);
+  }
+  if (l.length < 10 && !d.err) dkFill(t);
+}
+function dkAct(st, vx = 0, vy = 0) {
+  const c = $('.dcard.top'); if (!c) return;
+  const id = c.dataset.dkid, base = pool[id]; if (!base) return;
+  if (st === 'skip') { (db.skipped = db.skipped || {})[id] = dayNo(); for (const k in db.skipped) if (!dkSkipped(k)) delete db.skipped[k]; save(); }
+  else {
+    const it = { ...base, status: st }; delete it.why;
+    if (st === 'watched') { it.watchedAt = Date.now(); if (it.type === 'tv') it.markAll = true; }
+    else if (it.type === 'tv') it.seen = {};
+    keep(it);
+    if (navigator.onLine) loadDetails(it).then(() => { if (db.items[id] === it) save(); }).catch(() => {});
+  }
+  DK[base.type].err = '';
+  dkBack.push({ id, st, x: base }); if (dkBack.length > 30) dkBack.shift();
+  // Улетает в свою сторону, следующая уже под ней
+  const w = innerWidth, to = st === 'want' ? [w * 1.3, vy] : st === 'skip' ? [-w * 1.3, vy] : [vx, -innerHeight];
+  c.classList.remove('top'); c.classList.add('fly'); c.querySelector('.stamp.' + st).style.opacity = 1;
+  requestAnimationFrame(() => { c.style.transition = ''; c.style.transform = `translate(${to[0]}px,${to[1]}px) rotate(${st === 'want' ? 14 : st === 'skip' ? -14 : 0}deg)`; });
+  setTimeout(() => c.remove(), 280);
+  drawCards();
+}
+function dkUndo() {
+  const b = dkBack.pop(); if (!b) return;
+  if (b.st === 'skip') { if (db.skipped) delete db.skipped[b.id]; }
+  else if (db.items[b.id]) { dropPoster(db.items[b.id].poster); delete db.items[b.id]; (db.folders || []).forEach(f => { const i = f.items.indexOf(b.id); if (i >= 0) f.items.splice(i, 1); }); }
+  save();
+  const d = DK[b.x.type]; d.l = [b.x, ...(d.l || []).filter(x => x.id !== b.x.id)];
+  if (seg.search !== b.x.type) { seg.search = b.x.type; renderDeck(); } else drawCards();
+}
+$('#main').addEventListener('click', e => {
+  const a = e.target.closest('[data-dk]'); if (a) return dkAct(a.dataset.dk);
+  if (e.target.closest('#dkback')) return dkUndo();
+  if (e.target.closest('#dkinfo')) { const c = $('.dcard.top'); if (c) openItem(c.dataset.dkid); return; }
+  const re = e.target.closest('[data-dkre]');
+  if (re) { const d = DK[seg.search]; if (re.dataset.dkre === '2') { for (const k in db.skipped) if (k.startsWith(seg.search + '-')) delete db.skipped[k]; save(); } Object.assign(d, { l: null, seeds: null, i: 0, end: false, err: '' }); if (db.disc && db.disc.dk) delete db.disc.dk[seg.search]; drawCards(); }
+});
+{
+  let c = null, x0 = 0, y0 = 0, dx = 0, dy = 0, t0 = 0, moved = false;
+  const dir = () => -dy > Math.abs(dx) ? (dy < 0 ? 'watched' : '') : dx > 0 ? 'want' : dx < 0 ? 'skip' : '';
+  const hot = k => document.querySelectorAll('.dacts [data-dk]').forEach(b => b.classList.toggle('hot', b.dataset.dk === k));
+  const back = () => { hot(''); c.parentNode && c.parentNode.style.setProperty('--p', 0); c.style.transition = ''; c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0); };
+  const move = e => {
+    if (!c) return; if (e.cancelable) e.preventDefault();
+    if (e.touches.length > 1) { back(); c = null; return; }
+    dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (!moved && Math.hypot(dx, dy) < 8) return; moved = true;
+    c.style.transition = 'none'; c.style.transform = `translate(${dx}px,${dy > 0 ? dy * 0.25 : dy}px) rotate(${dx / 22}deg)`;
+    const k = dir(), far = Math.min(1, Math.max(Math.abs(dx), -dy) / 90);
+    c.querySelectorAll('.stamp').forEach(s => { s.style.opacity = s.classList.contains(k) ? far : 0; s.firstElementChild.style.transform = `scale(${0.6 + far * 0.4})`; });
+    c.parentNode && c.parentNode.style.setProperty('--p', far); hot(far === 1 ? k : '');
+  };
+  const end = ok => {
+    if (!c) return; const k = dir(), len = k === 'watched' ? -dy : Math.abs(dx), fast = Date.now() - t0 < 260 && len > 45, el = c;
+    if (!moved) { c = null; if (ok) openItem(el.dataset.dkid); return; }
+    if (ok && k && (len > 95 || fast)) { c = null; dkAct(k, dx, dy); } else { back(); c = null; }
+  };
+  document.addEventListener('touchstart', e => {
+    const el = e.target.closest('.dcard.top'); if (!el || e.touches.length !== 1 || c) return;
+    c = el; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = dy = 0; t0 = Date.now(); moved = false;
+    // Касание целиком наше: обычное нажатие после него не нужно, карточку открываем сами
+    const t = e.target, off = () => { t.removeEventListener('touchmove', move); t.removeEventListener('touchend', fin); t.removeEventListener('touchcancel', can); };
+    const fin = v => { if (v.cancelable) v.preventDefault(); off(); end(true); }, can = () => { off(); end(false); };
+    t.addEventListener('touchmove', move, { passive: false }); t.addEventListener('touchend', fin); t.addEventListener('touchcancel', can);
+  }, { passive: true });
+}
 async function loadTop() {
   if (discLoading.top || !db.key || !navigator.onLine) return; discLoading.top = true;
   try {
@@ -1823,7 +2094,7 @@ function swipeSide(el, close) {
   // Палец проехал по постеру — это свайп, карточку не открываем
   document.addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('#main')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
-addEventListener('online', () => { syncAll(); if (tab === 'search') doSearch(); if (tab === 'lists') refreshMain(); });
+addEventListener('online', () => { DK.movie.err = DK.tv.err = ''; syncAll(); if (tab === 'search') doSearch(); if (tab === 'lists') refreshMain(); });
 addEventListener('offline', () => { if (tab === 'search') renderResults(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
