@@ -367,9 +367,6 @@ body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 
 .dinfo{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:110px 20px 22px;background:linear-gradient(transparent,rgba(6,7,11,.5) 34%,rgba(6,7,11,.88) 68%,rgba(6,7,11,.94));pointer-events:none}
 .dinfo h2{margin:0;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.8px;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .dinfo p{margin:7px 0 0;font-size:15px;line-height:1.35;color:rgba(243,244,247,.78)}
-.dinfo .why{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:12px;padding:5px 13px 5px 5px;border-radius:13px;background:rgba(255,255,255,.13);font-size:14px;color:#fff}
-.why img{flex:none;width:24px;height:34px;border-radius:7px;object-fit:cover}
-.why span{padding-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Куда улетит карточка: оттенок и круглый знак по центру */
 .stamp{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:12%;opacity:0;font-size:22px;font-weight:700;letter-spacing:-.3px;color:#fff;pointer-events:none}
 .stamp i{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#0b0d12;box-shadow:0 14px 34px rgba(0,0,0,.4)}
@@ -377,16 +374,18 @@ body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 
 .stamp.want{background:rgba(120,82,34,.55)}.stamp.want i{background:var(--gold)}
 .stamp.watched{background:rgba(18,92,60,.55)}.stamp.watched i{background:var(--green)}
 .stamp.skip{background:rgba(20,22,30,.62)}.stamp.skip i{background:#e7eaf1}
-.dacts{display:flex;align-items:center;justify-content:center;gap:16px;flex:none;height:62px;transition:opacity .2s}
-.dacts button{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;transition:transform .16s ease,background-color .16s,color .16s,opacity .2s}
-.dacts svg{width:27px;height:27px}
-.dacts .sm{width:44px;height:44px;color:rgba(243,244,247,.8)}
-.dacts .sm svg{width:20px;height:20px}
+/* Кнопки: тёмное стекло, металлическая кромка со светом сверху, стрелка на полированном диске */
+.dacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none;height:74px}
+.dacts button{--c:206,213,228;--a:#fbfcff;--b:#c3cad9;--d:#7f8799;position:relative;height:74px;min-width:0;border:1.2px solid transparent;border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.15px;color:#f6f7fa;-webkit-backdrop-filter:none;backdrop-filter:none;
+background:radial-gradient(120% 90% at 50% 0,rgba(var(--c),.26),rgba(var(--c),.05) 62%,transparent) padding-box,linear-gradient(#1b1e27,#0d0f15) padding-box,linear-gradient(165deg,var(--a),rgba(var(--c),.5) 26%,rgba(var(--c),.16) 58%,rgba(var(--c),.62)) border-box;
+box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 18px -12px rgba(0,0,0,.7),0 10px 22px -8px rgba(0,0,0,.6),0 8px 26px -10px rgba(var(--c),.38);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s,opacity .2s}
+.dacts [data-dk=watched]{--c:70,205,138;--a:#c9ffe3;--b:#4fd394;--d:#1b8a58}
+.dacts [data-dk=want]{--c:228,186,130;--a:#fff0d6;--b:#e3b97f;--d:#a0713a}
+.dacts i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#12141a;background:linear-gradient(150deg,var(--a),var(--b) 46%,var(--d));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 2px rgba(0,0,0,.25),0 3px 10px rgba(var(--c),.35)}
+.dacts svg{width:18px;height:18px}
 .dacts button:disabled{opacity:.35}
-.dacts [data-dk=skip]{color:#fff}.dacts [data-dk=watched]{color:var(--green)}.dacts [data-dk=want]{color:var(--gold)}
-.dacts button:active{transform:scale(.9)}
-.dacts .hot{transform:scale(1.14)}
-.dacts [data-dk].hot{color:#0b0d12;background:#e7eaf1}.dacts [data-dk=watched].hot{background:var(--green)}.dacts [data-dk=want].hot{background:var(--gold)}
+.dacts button:active{transform:scale(.95)}
+.dacts .hot{transform:translateY(-3px) scale(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(var(--c),.9),0 12px 34px -4px rgba(var(--c),.75)}
 .dcards .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;border-radius:28px;background:rgba(120,126,146,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:rgba(243,244,247,.78);font-size:17px}
 .dcards .empty .wide{width:auto;padding:0 22px;border:0;border-radius:23px;margin:0;background:rgba(255,255,255,.16);color:#fff}
 /* Пока грузится — мягкий перелив на месте карточек */
@@ -407,7 +406,7 @@ body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 
 .best p{margin:8px 0 0;font-size:14px;line-height:1.4;color:rgba(243,244,247,.72);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 body[data-tab=search] .shelf h3{font-size:21px}
 body[data-tab=search] .tile .s{color:rgba(243,244,247,.6)}
-@media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts{height:54px}.dacts button{width:54px;height:54px}}
+@media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts,.dacts button{height:64px}.dacts button{gap:4px;border-radius:22px}.dacts i{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){.dcard,#amb i,.dacts button{transition:none}.sk::after{animation:none}}
 #toast{bottom:calc(env(safe-area-inset-bottom) + 100px)}
 /* Карточка: мягкий свет от постера */
@@ -1118,7 +1117,6 @@ let discLoading = {};
 // ---------- Подбор свайпами: вкладка «Поиск», пока строка пустая ----------
 // Вправо — «Посмотрю», вверх — «Просмотрено», влево — пропустить. Рекомендации — от просмотренного
 const DK = { movie: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' }, tv: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' } };
-const dkBack = []; // последние решения — для кнопки «Вернуть»
 const DKN = { 28: 'боевик', 12: 'приключения', 16: 'мультфильм', 35: 'комедия', 80: 'криминал', 99: 'документальный', 18: 'драма', 10751: 'семейный', 14: 'фэнтези', 36: 'история', 27: 'ужасы', 10402: 'музыка', 9648: 'детектив', 10749: 'мелодрама', 878: 'фантастика', 53: 'триллер', 10752: 'военный', 37: 'вестерн', 10759: 'боевик и приключения', 10762: 'детский', 10764: 'реалити', 10765: 'фантастика и фэнтези', 10766: 'мыльная опера', 10768: 'война и политика' };
 const dayNo = () => Math.floor(Date.now() / 864e5);
 const deckOn = () => !!$('.deck');
@@ -1153,13 +1151,13 @@ async function dkFill(t) {
       got.forEach((g, n) => g.status === 'fulfilled' && (g.value.results || []).forEach((x, pos) => {
         const it = fromApi(x, t);
         if (have.has(it.id) || !dkFree(it) || !it.date || it.date > today() || (x.vote_count || 0) < 150) return;
-        const o = score[it.id] || (score[it.id] = { it, s: 0, v: x.vote_average || 0, best: 0, why: '', whyP: '' }), w = 1 - pos / 40;
-        o.s += w; if (part[n][0] && w > o.best) { o.best = w; o.why = part[n][0].title; o.whyP = part[n][0].poster || ''; }
+        const o = score[it.id] || (score[it.id] = { it, s: 0, v: x.vote_average || 0, best: 0 }), w = 1 - pos / 40;
+        o.s += w; 
       }));
     }
     const fit = o => o.it.g.length ? o.it.g.reduce((a, g) => a + (prof[g] || 0), 0) / o.it.g.length : 0;
     const rank = o => o.s * (0.4 + o.v / 10) * (0.25 + fit(o) * 1.5);
-    const add = Object.values(score).sort((a, b) => rank(b) - rank(a)).map(o => ({ ...o.it, why: o.why, whyP: o.whyP }));
+    const add = Object.values(score).sort((a, b) => rank(b) - rank(a)).map(o => o.it);
     d.l = dkList(t).concat(add); d.end = !add.length && d.i >= d.seeds.length;
     // Колода остаётся на телефоне: при следующем открытии карточки видно сразу
     db.disc = db.disc || {}; (db.disc.dk = db.disc.dk || {})[t] = d.l.slice(0, 60); save('disc');
@@ -1169,17 +1167,17 @@ async function dkFill(t) {
   if (deckOn() && seg.search === t && document.querySelectorAll('.dcards .dcard:not(.fly)').length < 3) drawCards();
 }
 const genresOf = x => (x.g || []).map(n => DKN[n]).filter(Boolean).slice(0, 2).join(', ');
-const dkIc = { skip: '<path d="M6 6l12 12M18 6 6 18"/>', watched: '<path d="m5 12.8 4.6 4.6L19.2 7"/>', want: '<path d="M7 4h10a1 1 0 0 1 1 1v15.2l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', back: '<path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', info: '<path d="M12 11v6M12 7.2h.01"/><circle cx="12" cy="12" r="9"/>' };
+const dkIc = { skip: '<path d="M6 6l12 12M18 6 6 18"/>', watched: '<path d="m5 12.8 4.6 4.6L19.2 7"/>', want: '<path d="M7 4h10a1 1 0 0 1 1 1v15.2l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', left: '<path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/>', up: '<path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/>', right: '<path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/>' };
 const dkSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dkIc[k]}</svg>`;
 function dkCard(x) {
-  const p = poster(x.poster, 'w500'), wp = x.whyP ? poster(x.whyP, 'w92') : '', st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
-  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p>${x.why ? `<div class="why">${wp ? `<img src="${wp}" alt="" onerror="this.remove()">` : ''}<span>Похоже на «${esc(x.why)}»</span></div>` : ''}</div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}</div>`;
+  const p = poster(x.poster, 'w500'), st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
+  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p></div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}</div>`;
 }
 function renderDeck() {
   const el = $('#res'), t = seg.search, d = DK[t];
   if (!db.key) { el.innerHTML = needKey(); return; }
   if (!d.l) d.l = ((db.disc || {}).dk || {})[t] || null;
-  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts"><button class="sm" id="dkback" aria-label="Вернуть последнюю карточку">${dkSvg('back')}</button><button data-dk="skip" aria-label="Пропустить">${dkSvg('skip')}</button><button data-dk="watched" aria-label="Просмотрено">${dkSvg('watched')}</button><button data-dk="want" aria-label="Посмотрю">${dkSvg('want')}</button><button class="sm" id="dkinfo" aria-label="Подробнее">${dkSvg('info')}</button></div></div>`;
+  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts">${[['skip', 'left', 'Пропустить'], ['watched', 'up', 'Просмотрено'], ['want', 'right', 'Посмотрю']].map(([k, a, n]) => `<button data-dk="${k}"><i>${dkSvg(a)}</i><span>${n}</span></button>`).join('')}</div></div>`;
   drawCards();
 }
 function drawCards() {
@@ -1195,8 +1193,7 @@ function drawCards() {
     e.classList.remove('top', 'n1', 'n2'); e.classList.add(['top', 'n1', 'n2'][n]);
   });
   Object.values(old).forEach(e => e.remove());
-  $('#dkback').disabled = !dkBack.length;
-  document.querySelectorAll('.dacts [data-dk],#dkinfo').forEach(b => { b.disabled = !l.length; b.classList.remove('hot'); });
+  document.querySelectorAll('.dacts [data-dk]').forEach(b => { b.disabled = !l.length; b.classList.remove('hot'); });
   if (l.length) ambient(l[0]);
   else {
     const off = !navigator.onLine, some = Object.keys(db.skipped || {}).some(k => k.startsWith(t + '-') && dkSkipped(k));
@@ -1209,14 +1206,13 @@ function dkAct(st, vx = 0, vy = 0) {
   const id = c.dataset.dkid, base = pool[id]; if (!base) return;
   if (st === 'skip') { (db.skipped = db.skipped || {})[id] = dayNo(); for (const k in db.skipped) if (!dkSkipped(k)) delete db.skipped[k]; save(); }
   else {
-    const it = { ...base, status: st }; delete it.why;
+    const it = { ...base, status: st }; delete it.why; delete it.whyP;
     if (st === 'watched') { it.watchedAt = Date.now(); if (it.type === 'tv') it.markAll = true; }
     else if (it.type === 'tv') it.seen = {};
     keep(it);
     if (navigator.onLine) loadDetails(it).then(() => { if (db.items[id] === it) save(); }).catch(() => {});
   }
   DK[base.type].err = '';
-  dkBack.push({ id, st, x: base }); if (dkBack.length > 30) dkBack.shift();
   // Улетает в свою сторону, следующая уже под ней
   const w = innerWidth, to = st === 'want' ? [w * 1.3, vy] : st === 'skip' ? [-w * 1.3, vy] : [vx, -innerHeight];
   c.classList.remove('top'); c.classList.add('fly'); c.querySelector('.stamp.' + st).style.opacity = 1;
@@ -1224,18 +1220,8 @@ function dkAct(st, vx = 0, vy = 0) {
   setTimeout(() => c.remove(), 280);
   drawCards();
 }
-function dkUndo() {
-  const b = dkBack.pop(); if (!b) return;
-  if (b.st === 'skip') { if (db.skipped) delete db.skipped[b.id]; }
-  else if (db.items[b.id]) { dropPoster(db.items[b.id].poster); delete db.items[b.id]; (db.folders || []).forEach(f => { const i = f.items.indexOf(b.id); if (i >= 0) f.items.splice(i, 1); }); }
-  save();
-  const d = DK[b.x.type]; d.l = [b.x, ...(d.l || []).filter(x => x.id !== b.x.id)];
-  if (seg.search !== b.x.type) { seg.search = b.x.type; renderDeck(); } else drawCards();
-}
 $('#main').addEventListener('click', e => {
   const a = e.target.closest('[data-dk]'); if (a) return dkAct(a.dataset.dk);
-  if (e.target.closest('#dkback')) return dkUndo();
-  if (e.target.closest('#dkinfo')) { const c = $('.dcard.top'); if (c) openItem(c.dataset.dkid); return; }
   const re = e.target.closest('[data-dkre]');
   if (re) { const d = DK[seg.search]; if (re.dataset.dkre === '2') { for (const k in db.skipped) if (k.startsWith(seg.search + '-')) delete db.skipped[k]; save(); } Object.assign(d, { l: null, seeds: null, i: 0, end: false, err: '' }); if (db.disc && db.disc.dk) delete db.disc.dk[seg.search]; drawCards(); }
 });
