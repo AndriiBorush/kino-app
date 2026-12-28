@@ -400,15 +400,6 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 18px -12px rgba(0,0
 .dcards .sk{position:absolute;inset:0;border-radius:28px}
 .skrow{display:flex;gap:12px;overflow:hidden;margin-top:26px}
 .skrow .sk{flex:none;width:124px;height:186px;border-radius:14px}
-.besth{height:176px;border-radius:24px}
-/* Лучшее совпадение — крупно, остальное лентами ниже */
-.best{display:flex;gap:16px;width:100%;padding:12px;margin:0 0 26px;border-radius:24px;text-align:left;background:rgba(120,126,146,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 34px rgba(0,0,0,.25)}
-.best .poster{flex:none;width:102px;height:153px;aspect-ratio:auto;border-radius:15px}
-.best .bi{flex:1;min-width:0;align-self:center}
-.best b{display:block;font-size:22px;line-height:1.14;font-weight:700;letter-spacing:-.5px;overflow-wrap:anywhere}
-.best small{display:block;margin-top:5px;font-size:14px;color:rgba(243,244,247,.72)}
-.best small.st{color:var(--gold);font-weight:600}
-.best p{margin:8px 0 0;font-size:14px;line-height:1.4;color:rgba(243,244,247,.72);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 body[data-tab=search] .shelf h3{font-size:21px}
 body[data-tab=search] .tile .s{color:rgba(243,244,247,.6)}
 @media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts,.dacts button{height:64px}.dacts button{gap:4px;border-radius:22px}.dacts i{width:28px;height:28px}}
@@ -919,7 +910,7 @@ function renderResults() {
   if (!query.trim()) return renderDeck();
   if (!db.key) { el.innerHTML = needKey(); return; }
   if (!navigator.onLine) { el.innerHTML = `<div class="empty">Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.</div>`; return; }
-  if (results === null) { el.innerHTML = `<div class="sk besth"></div><div class="skrow">${'<div class="sk"></div>'.repeat(3)}</div>`; return; }
+  if (results === null) { el.innerHTML = `<div class="skrow">${'<div class="sk"></div>'.repeat(3)}</div>`.repeat(2); return; }
   if (results.error) { el.innerHTML = `<div class="empty">${results.error}</div>`; return; }
   // Нашлось по названию, но скрыто настройками — показываем отдельно, а не молчим
   const hid = query.trim() ? results.list.filter(x => !visible([x]).length && near(query, x) >= 0.6).slice(0, 12) : [];
@@ -930,14 +921,9 @@ function renderResults() {
     // Каждая группа — одна лента: первые видно сразу, остальное листается вправо
     const row = (t, l) => `<div class="shelf"><h3>${t}<span class="cnt">${l.length}</span></h3><div class="scroller">${l.map(tile).join('')}</div></div>`;
     return (mv.length ? row('Фильмы', mv) : '') + (tv.length ? row('Сериалы', tv) : ''); };
-  const main = visible(results.list), best = main[0]; if (best) ambient(best);
-  el.innerHTML = (best ? bestCard(best) : '') + groups(main.slice(1)) + hidHtml
+  const main = visible(results.list); if (main[0]) ambient(main[0]);
+  el.innerHTML = groups(main) + hidHtml
     + (visible(results.maybe).length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? 'Возможно, ты искал' : 'Точного совпадения нет. Возможно, ты искал:'}</p>${groups(results.maybe)}` : '');
-}
-// Лучшее совпадение: крупная карточка с описанием
-function bestCard(x) {
-  const id = uid(x.type, x.id), own = db.items[id], p = poster(x.poster), g = genresOf(x); pool[id] = pool[id] || x;
-  return `<button class="best" data-open="${id}"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}</div><div class="bi"><b>${esc(x.title)}</b><small>${[x.type === 'tv' ? 'Сериал' : 'Фильм', x.year, g].filter(Boolean).map(esc).join(' · ')}</small>${own ? `<small class="st">${statusName(own.status)}</small>` : ''}${x.overview ? `<p>${esc(x.overview)}</p>` : ''}</div></button>`;
 }
 // Свет от постера на весь экран поиска: два слоя сменяют друг друга
 addEventListener('scroll', () => document.body.classList.toggle('scr', scrollY > 6), { passive: true });
