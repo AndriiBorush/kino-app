@@ -455,6 +455,69 @@ body[data-tab=search]:has(.deck) #toast{bottom:calc(env(safe-area-inset-bottom) 
 .lsec.flat{padding:0;margin:0 0 18px}
 .hgrid .poster img{filter:saturate(.55) brightness(.75)}
 .hgrid .ret{display:block;width:100%;margin-top:auto;height:34px;border-radius:11px;background:var(--key);color:var(--gold);font-size:14px;font-weight:600}
+/* Полка «Видеопрокат»: свои подборки — кассеты, справа пульт */
+.vshelf{position:relative;display:flex;align-items:flex-end;margin:-10px -16px 20px;background:radial-gradient(70% 90% at 36% 100%,rgba(224,187,140,.13),transparent 75%)}
+.vshelf::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:7px;background:linear-gradient(#7d6a55,#3a3029 22%,#1a171a);box-shadow:0 9px 14px rgba(0,0,0,.6)}
+.vshelf .folders{flex:1;min-width:0;display:flex;align-items:flex-end;gap:3px;height:112px;margin:0;padding:0 14px 0 18px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 16px),transparent)}
+.vhs{--h:220;position:relative;flex:none;width:42px;height:84px;padding:0;border:0;border-radius:3px;overflow:hidden;color:#fff;background:linear-gradient(hsl(var(--h) 34% 34%),hsl(var(--h) 40% 17%));box-shadow:3px 0 8px rgba(0,0,0,.55);transform-origin:50% 100%}
+.vhs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vhs::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.38),rgba(255,255,255,.06) 8%,transparent 24% 74%,rgba(0,0,0,.5)),linear-gradient(rgba(8,9,13,.3),rgba(8,9,13,.62));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.vhs span{position:absolute;z-index:1;inset:5px 3px 19px;writing-mode:vertical-rl;transform:rotate(180deg);display:grid;align-content:center;overflow:hidden;font-size:11.5px;line-height:1.12;font-weight:700;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+.vhs em{position:absolute;z-index:1;left:0;right:0;bottom:5px;font-style:normal;font-size:10.5px;font-weight:700;text-align:center;color:#e9dcc6;text-shadow:0 1px 3px #000}
+.vhs.met{background:linear-gradient(#343846,#171a22)}
+.vhs.met::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#8d6a40,#f0cf9e,#8d6a40)}
+.vhs.on{height:100px!important;width:48px;margin:0 4px;transform:none!important;box-shadow:0 0 0 1.5px var(--gold),0 0 20px rgba(224,187,140,.42)}
+.vhs.on::after{background:linear-gradient(90deg,rgba(255,255,255,.38),transparent 10% 80%,rgba(0,0,0,.35)),linear-gradient(rgba(8,9,13,.1),rgba(8,9,13,.45))}
+.vhs.on em{color:#ffe2b0}
+.vhs.blank{background:linear-gradient(90deg,#3a3e4b,#1b1e27 22%,#12141a);margin-left:9px}
+.vhs.blank::after{background:none}
+.vhs.blank span{inset:7px 6px 23px;background:#e9dfca;border-radius:2px;color:#5d574a;text-shadow:none;font-style:italic;font-weight:600;font-size:11px}
+.vhs.blank em{color:var(--gold);font-size:15px;line-height:12px}
+.vpen{flex:none;align-self:center;width:32px;height:44px;padding:0;border:0;background:none;color:var(--gold);display:grid;place-items:center}
+.vpen svg{width:18px;height:18px}
+.pult{position:relative;flex:none;width:44px;height:98px;margin:0 16px 0 4px;padding:0;border:0;border-radius:13px 13px 9px 9px;background:linear-gradient(90deg,#6a6f7e,#30333f 13%,#1d2029 80%,#101218);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),-3px 0 10px rgba(0,0,0,.5);display:grid;justify-items:center;align-content:start;gap:8px;padding-top:9px}
+.pult .led{width:6px;height:6px;border-radius:50%;background:#f0655c;box-shadow:0 0 8px #f0655c}
+.pult .go,.pick .go{border-radius:50%;background:linear-gradient(150deg,#fff0d6,#e3b97f 46%,#a0713a);color:#14161d;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 0 #fff8}
+.pult .go{width:32px;height:32px}
+.pult .go svg{width:18px;height:18px}
+.pult .k{display:grid;grid-template-columns:9px 9px;gap:5px 6px}
+.pult .k i{height:6px;border-radius:3px;background:#555a68}
+/* Случайный фильм: лента постеров крутится и останавливается на одном */
+.pick{overflow:hidden;background:radial-gradient(90% 55% at 50% 38%,#2a2119,#0b0c11 75%)}
+.pick .in{height:100%;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 22px)}
+.pick .from{max-width:calc(100% - 132px);min-height:32px;font-size:15px;font-weight:600;color:var(--gold);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .reel{--w:min(74vw,320px,calc((100vh - 390px) * .667));position:relative;flex:none;width:100%;height:calc(var(--w) * 1.5 + 56px)}
+.pick .strip{position:absolute;left:calc(50% - var(--w) / 2);top:30px;display:flex;gap:16px;will-change:transform}
+.pick .strip .poster{flex:none;width:var(--w);border-radius:20px;font-size:17px;transition:opacity .35s,box-shadow .35s;padding:14px}
+.pick .in.done .poster:not(.win){opacity:0}
+.pick .in.done .win{box-shadow:0 0 0 1.5px rgba(224,187,140,.6),0 0 60px rgba(224,187,140,.34),0 20px 44px rgba(0,0,0,.7)}
+.pick .cap{flex:1;min-height:0;width:100%;padding:0 26px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.pick .in.done .cap{opacity:1;transform:none}
+.pick .cap h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pick .cap p{margin:7px 0 0;color:var(--muted);font-size:15px}
+.pick .rem{flex:none;width:148px;height:calc(env(safe-area-inset-bottom) + 142px);padding:0;border:0;border-radius:36px 36px 0 0;background:linear-gradient(90deg,#6a6f7e,#30333f 9%,#1d2029 82%,#101218);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 -8px 34px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;padding-top:14px;gap:11px;color:var(--text);font-size:14px;font-weight:600}
+.pick .rem .led{width:7px;height:7px;border-radius:50%;background:#5a2c2a}
+.pick .in:not(.done) .rem .led{background:#f0655c;box-shadow:0 0 11px #f0655c}
+.pick .go{width:62px;height:62px;transition:transform .12s}
+.pick .go svg{width:32px;height:32px}
+.pick .rem:active .go{transform:scale(.9)}
+.pick .rem:disabled{opacity:.45}
+/* Собрать подборку: отмечаем сразу много постеров */
+.chead{position:sticky;top:0;z-index:5;margin:0 -16px 16px;padding:calc(env(safe-area-inset-top) + 16px) 16px 10px;background:linear-gradient(var(--bg) 86%,transparent)}
+.chead .r{display:flex;align-items:center;gap:8px;height:44px}
+.chead .r button{flex:none;height:44px;padding:0;border:0;background:none;font-size:16px;color:var(--muted)}
+.chead .r .cok{color:var(--gold);font-weight:700}
+.chead .r .cname{flex:1;min-width:0;font-size:18px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead .cname svg{width:14px;height:14px;margin-left:7px;color:var(--gold)}
+.chead .seg.cseg{position:static;margin:8px 0 0;width:auto}
+.ctile .poster{transition:box-shadow .15s,transform .15s}
+.ctile.on .poster{box-shadow:0 0 0 3px var(--gold)}
+.ctile .poster .ck{position:absolute;right:7px;top:7px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(11,13,18,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:grid;place-items:center;color:transparent}
+.ctile .ck svg{width:15px;height:15px}
+.ctile.on .ck{background:var(--gold);box-shadow:none;color:#14161d}
+.cdel{display:block;margin:30px auto 0;height:44px;padding:0 20px;border:0;background:none;color:var(--red);font-size:15px}
+.fillb{display:block;margin:18px auto 0;height:44px;padding:0 22px;border:0;border-radius:22px;background:var(--gold);color:#14161d;font-size:15px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.pick .cap,.pick .strip .poster{transition:none}}
 </style>
 </head>
 <body data-tab="want">
@@ -831,18 +894,16 @@ function showRow(it) {
   return `<div class="row"><button class="poster" data-open="${uid('tv', it.id)}">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}</button><button class="info" data-open="${uid('tv', it.id)}"><div class="t">${esc(it.title)}</div><div class="s">${n ? `Дальше: сезон ${n.s}, серия ${n.e}` : 'Досмотрен'} · ${s} из ${t}</div><div class="bar"><i style="width:${t ? s / t * 100 : 0}%"></i></div></button>${n ? `<button class="plus" data-next="${it.id}">+1</button>` : ''}</div>`;
 }
 function render() {
-  const m = $('#main'), all = Object.values(db.items);
+  const m = $('#main');
   if (tab === 'want') {
     const type = seg.want, word = type === 'movie' ? 'фильмы' : 'сериалы', f = curFolder();
-    const air = i => type !== 'tv' || db.hideAir || airF === 'all' || (airF === 'end') === /Ended|Canceled/.test(i.tvStatus || '');
-    const inF = i => !hiddenMine(i) && (!f || f.items.includes(uid(i.type, i.id))) && !(noFolder() && inAnyFolder(i)) && air(i);
-    const list = all.filter(i => i.type === type && i.status === 'want' && inF(i)).sort((a, b) => b.addedAt - a.addedAt);
-    const watching = type === 'tv' ? all.filter(i => i.type === 'tv' && i.status === 'watching' && inF(i)).sort((a, b) => (b.touchedAt || 0) - (a.touchedAt || 0)) : [];
+    const here = shownIn(selNow());
+    const list = here.filter(i => i.status === 'want').sort((a, b) => b.addedAt - a.addedAt);
+    const watching = type === 'tv' ? here.filter(i => i.status === 'watching').sort((a, b) => (b.touchedAt || 0) - (a.touchedAt || 0)) : [];
     let h = segBar() + folderBar() + (type === 'tv' ? airBar() : '');
     // Фильмы: сверху «Можно посмотреть», ниже «Ещё нет в сети» (в кино, ещё не вышли, без даты); вышли в сети — сами поднимаются вверх
     if (type === 'movie' && list.length) {
-      const soon = i => noHQ(i) || !!(i.release && i.release > today()) || (!i.release && /Planned|Production|Rumored/.test(i.mstatus || ''));
-      const can = list.filter(i => !soon(i)), wait = list.filter(soon);
+      const can = list.filter(i => !notYet(i)), wait = list.filter(notYet);
       if (wait.length) {
         // Как у сериалов: каждый раздел в своей рамке; «Ещё нет в сети» — с красным оттенком
         const bx = (cls, t, l) => `<section class="lsec${cls}">${t ? `<div class="lhd"><i></i>${t}</div>` : ''}<div class="grid">${l.map(i => tile(i)).join('')}</div></section>`;
@@ -850,7 +911,7 @@ function render() {
         m.innerHTML = h; return;
       }
     }
-    if (f && !list.length && !watching.length) { m.innerHTML = h + `<div class="empty">В подборке «${esc(f.name)}» пока пусто.<br>Добавь фильм через его карточку.</div>`; return; }
+    if (f && !list.length && !watching.length) { m.innerHTML = h + emptyFolder(f); return; }
     // Оба раздела есть — каждый в своей рамке с заголовком; «Начал смотреть» — с зелёным оттенком
     const box = (cls, t, l, f) => `<section class="lsec${cls}">${t ? `<div class="lhd"><i></i>${t}</div>` : ''}<div class="grid">${l.map(f).join('')}</div></section>`;
     // Порядок разделов меняется в настройках (db.watchingFirst)
@@ -861,8 +922,8 @@ function render() {
     m.innerHTML = h;
   } else if (tab === 'watched') {
     const type = seg.watched, f = curFolder();
-    const list = all.filter(i => i.type === type && i.status === 'watched' && !hiddenMine(i) && (!f || f.items.includes(uid(i.type, i.id))) && !(noFolder() && inAnyFolder(i))).sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
-    if (f && !list.length) { m.innerHTML = segBar() + folderBar() + `<div class="empty">В подборке «${esc(f.name)}» пока пусто.<br>Добавь фильм через его карточку.</div>`; return; }
+    const list = shownIn(selNow()).sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+    if (f && !list.length) { m.innerHTML = segBar() + folderBar() + emptyFolder(f); return; }
     m.innerHTML = segBar() + folderBar() + (list.length ? `<p class="count">${list.length} просмотрено</p><div class="grid">${list.map(tile).join('')}</div>` : `<div class="empty">Пока пусто. Отметь ${type === 'movie' ? 'фильм' : 'сериал'} «Просмотрено» — он появится здесь.</div>`);
   } else if (tab === 'lists') {
     renderShelves();
@@ -875,6 +936,17 @@ function render() {
     renderResults(); if (query.trim() && !results) doSearch();
   }
 }
+// Фильма ещё нет в сети: в кино, не вышел или без даты
+const notYet = i => noHQ(i) || !!(i.release && i.release > today()) || (!i.release && /Planned|Production|Rumored/.test(i.mstatus || ''));
+// Что показывает вкладка в папке sel (null — все, 'none' — без подборок, иначе id)
+function shownIn(sel) {
+  const type = seg[tab], f = sel && sel !== 'none' ? (db.folders || []).find(x => x.id === sel) : null;
+  const air = i => tab !== 'want' || type !== 'tv' || db.hideAir || airF === 'all' || (airF === 'end') === /Ended|Canceled/.test(i.tvStatus || '');
+  return Object.values(db.items).filter(i => i.type === type && (tab === 'want' ? i.status === 'want' || (type === 'tv' && i.status === 'watching') : i.status === 'watched')
+    && !hiddenMine(i) && (!f || f.items.includes(uid(i.type, i.id))) && !(sel === 'none' && inAnyFolder(i)) && air(i));
+}
+const selNow = () => noFolder() ? 'none' : (curFolder() || {}).id || null;
+const emptyFolder = f => `<div class="empty">В подборке «${esc(f.name)}» пока пусто.<button class="fillb" data-fill>Добавить ${seg[tab] === 'movie' ? 'фильмы' : 'сериалы'}</button></div>`;
 // Свои подборки: общий список, показываются в «Посмотрю» и «Просмотрено»
 const folderSel = { want: null, watched: null };
 // «Без подборок» — всё, что не лежит ни в одной своей подборке
@@ -884,9 +956,89 @@ const curFolder = () => db.hideFolders ? null : (db.folders || []).find(f => f.i
 function folderBar() {
   if (db.hideFolders) return ''; // спрятано в настройках
   const fs = db.folders || [], sel = folderSel[tab];
-  const pen = `<button data-folder="edit" class="add pen" aria-label="Изменить подборку"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></button>`;
-  // Карандаш — сразу после выбранной подборки, чтобы не уезжал за край экрана
-  return `<div class="chips folders"><button data-folder="" class="${!sel ? 'on' : ''}">Все</button>${fs.length ? `<button data-folder="none" class="${sel === 'none' ? 'on' : ''}">Без подборок</button>` : ''}${fs.map(f => `<button data-folder="${f.id}" class="${sel === f.id ? 'on' : ''}">${esc(f.name)}</button>${sel === f.id ? pen : ''}`).join('')}<button data-folder="new" class="add">＋</button></div>`;
+  // Размер надписи — по самому длинному слову, чтобы слова не рвались
+  const fs1 = (n, on) => Math.max(8, Math.min(on ? 12.5 : 11.5, (on ? 74 : 56) / (Math.max(...n.split(/\s+/).map(w => w.length)) * .76), n.length > 22 ? 9.5 : 99)).toFixed(1);
+  const cas = (id, name, own) => {
+    const l = shownIn(id || null), on = (sel || '') === id;
+    // Высота, ширина и наклон — от самой подборки: кассеты стоят вразнобой, но не прыгают при перерисовке
+    let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973;
+    const a = own ? own.items.map(k => db.items[k]).find(x => x && x.poster) : null;
+    const st = own ? `height:${80 + n % 5 * 3}px;width:${39 + n % 4 * 2}px;transform:rotate(${[0, -2.2, 0, 1.8, 0, 2.6, -1.4][n % 7]}deg);--h:${n * 47 % 360}` : `height:${id ? 82 : 90}px`;
+    return `<button data-folder="${id}" class="vhs${own ? '' : ' met'}${on ? ' on' : ''}" style="${on ? st.replace(/width:\d+px;/, '') : st}" aria-label="${esc(name)}, ${l.length}">${a ? `<img src="${poster(a.poster)}" alt="" onerror="this.remove()">` : ''}<span style="font-size:${fs1(name, on)}px">${esc(name)}</span><em>${l.length}</em></button>`
+      + (on && own ? `<button data-folder="edit" class="vpen" aria-label="Изменить подборку">${penSvg}</button>` : '');
+  };
+  return `<div class="vshelf"><div class="folders">${cas('', 'Все')}${fs.length ? cas('none', 'Без подборок') : ''}${fs.map(f => cas(f.id, f.name, f)).join('')}<button data-folder="new" class="vhs blank" aria-label="Новая подборка"><span>новая</span><em>＋</em></button></div><button data-spin class="pult" aria-label="Выбрать случайно"><i class="led"></i><i class="go">${diceSvg}</i><i class="k"><i></i><i></i><i></i><i></i></i></button></div>`;
+}
+const penSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>`;
+const diceSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.600 0 2.800-1 3.800-2.400M13.700 9.400C14.700 8 15.900 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg>`;
+const ckSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>`;
+// ---------- Пульт: случайный фильм из выбранной кассеты ----------
+let lastPick = '';
+// Только то, что можно включить сейчас: без «Ещё нет в сети» и сериалов, где ждём новый сезон
+const pickPool = () => shownIn(selNow()).filter(i => tab !== 'want' || (i.type === 'movie' ? !notYet(i) : i.status === 'want' || nextEp(i)));
+function openPick() {
+  const what = seg[tab] === 'movie' ? 'фильмов' : 'сериалов';
+  if (!pickPool().length) return toast(shownIn(selNow()).length ? 'Здесь пока нечего включить' : `Здесь нет ${what}`);
+  const L = pushLayer('pick'), el = L.el, f = curFolder(); el.classList.add('pick'); swipeSide(el, () => popLayer(L));
+  el.innerHTML = closeBtn('px') + `<div class="in"><div class="from">${f ? esc(f.name) : noFolder() ? 'Без подборок' : 'Все ' + (seg[tab] === 'movie' ? 'фильмы' : 'сериалы')}</div><div class="reel"><div class="strip"></div></div><div class="cap"><h2></h2><p></p></div><button class="rem" data-again><i class="led"></i><i class="go">${diceSvg}</i>Крутить ещё</button></div>`;
+  const box = el.querySelector('.in'), strip = el.querySelector('.strip'), again = el.querySelector('[data-again]'); let win = null, busy = false, an = null;
+  const cap = () => {
+    const it = db.items[uid(win.type, win.id)], still = it && pickPool().includes(it), m = (it || win).runtime;
+    el.querySelector('.cap h2').textContent = win.title;
+    el.querySelector('.cap p').textContent = !it ? 'Убрано из списков' : !still ? statusName(it.status) : [it.year, it.type === 'movie' && m ? (m >= 60 ? Math.floor(m / 60) + ' ч ' : '') + m % 60 + ' мин' : '', (it.genres || [])[0]].filter(Boolean).join(' · ');
+    again.disabled = !pickPool().length;
+  };
+  const spin = () => {
+    const pool = pickPool(); if (busy || !pool.length) return;
+    const fresh = pool.length > 1 ? pool.filter(i => uid(i.type, i.id) !== lastPick) : pool;
+    win = fresh[Math.floor(Math.random() * fresh.length)]; lastPick = uid(win.type, win.id); busy = true; box.classList.remove('done');
+    // Лента: перемешанные постеры, выбранный — предпоследний, чтобы справа тоже кто-то стоял
+    const calm = pool.length < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches, row = [], others = pool.filter(i => i !== win).sort(() => Math.random() - .5);
+    if (!calm) for (let k = 0; k < 13; k++) row.push(k % 4 === 3 && others.length < 3 ? win : others[k % others.length]);
+    const at = row.length; row.push(win); if (!calm) row.push(others[at % others.length]);
+    strip.innerHTML = row.map((i, k) => { const p = poster(i.poster), t = `${esc(i.title)}${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}`; return k === at ? `<button class="poster win">${t}</button>` : `<div class="poster">${t}</div>`; }).join('');
+    const w = strip.querySelector('.win'), x = -w.offsetLeft;
+    strip.style.transform = `translateX(${x}px)`;
+    const fin = () => { busy = false; if (!stack.includes(L)) return; w.dataset.open = lastPick; cap(); box.classList.add('done'); };
+    if (calm) return fin();
+    an = strip.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${x}px)` }], { duration: 1700, easing: 'cubic-bezier(.13,.62,.12,1)' }); an.onfinish = fin;
+  };
+  L.onButton = t => { if (t.dataset.again !== undefined) spin(); };
+  L.redraw = () => { if (win && !busy) cap(); };
+  L.onclose = () => { if (an) an.cancel(); };
+  spin();
+}
+// ---------- Собрать подборку: много постеров за раз ----------
+// f = null — новая: появится на полке только после «Готово»
+function openCollect(f, name) {
+  const from = tab, L = pushLayer('collect'), el = L.el, was = new Set(f ? f.items : []), sel = new Set(was); let type = seg[from]; swipeSide(el, () => popLayer(L));
+  const list = () => Object.values(db.items).filter(i => i.type === type && !hiddenMine(i) && (from === 'want' ? i.status === 'want' || i.status === 'watching' : i.status === 'watched')).sort((a, b) => from === 'want' ? b.addedAt - a.addedAt : (b.watchedAt || 0) - (a.watchedAt || 0));
+  const tileC = i => { const k = uid(i.type, i.id), p = poster(i.poster); return `<button class="tile ctile${sel.has(k) ? ' on' : ''}" data-pick="${k}" aria-pressed="${sel.has(k)}"><div class="poster">${esc(i.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ck">${ckSvg}</i></div><div class="t">${esc(i.title)}</div></button>`; };
+  const grid = () => { const l = list(); el.querySelector('#cgrid').innerHTML = l.length ? `<div class="grid">${l.map(tileC).join('')}</div>` : `<div class="empty">В этом списке пока нет ${type === 'movie' ? 'фильмов' : 'сериалов'}.</div>`; el.querySelectorAll('[data-cseg]').forEach(b => b.classList.toggle('on', b.dataset.cseg === type)); };
+  const head = () => { el.querySelector('.cname').innerHTML = esc(name) + penSvg; };
+  // Меняем только то, что отметили или сняли здесь; остальное в подборке не трогаем
+  const store = make => {
+    const add = [...sel].filter(k => !was.has(k)), del = [...was].filter(k => !sel.has(k));
+    if (!f) { if (!make && !add.length) return; f = { id: 'f' + Date.now(), name, items: [] }; (db.folders = db.folders || []).push(f); folderSel[from] = f.id; toast(`«${name}» на полке`); }
+    else if (add.length || del.length || f.name !== name) toast('Сохранено');
+    f.name = name; f.items = f.items.filter(k => !del.includes(k)).concat(add.filter(k => !f.items.includes(k))); save();
+  };
+  // Закрыл свайпом — отмеченное не теряется; «Отмена» — ничего не меняем
+  L.onclose = () => store(false);
+  el.innerHTML = `<div class="body" style="padding-top:0"><div class="chead"><div class="r"><button data-cno>Отмена</button><button class="cname" data-cname></button><button class="cok" data-cok>Готово</button></div><div class="seg cseg"><button data-cseg="movie">Фильмы</button><button data-cseg="tv">Сериалы</button></div></div><div id="cgrid"></div>${f ? '<button class="cdel" data-cdel>Удалить подборку</button>' : ''}</div>`;
+  L.onButton = t => {
+    const d = t.dataset;
+    if (d.pick) { const on = !sel.has(d.pick); if (on) sel.add(d.pick); else sel.delete(d.pick); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }
+    else if (d.cseg) { type = d.cseg; grid(); }
+    else if (d.cno !== undefined) { L.onclose = null; popLayer(L); }
+    else if (d.cok !== undefined) { L.onclose = null; store(true); popLayer(L); }
+    else if (d.cname !== undefined) ask({ title: 'Название', input: true, value: name, ok: 'Сохранить' }).then(n => { if (n) { name = n; head(); } });
+    else if (d.cdel !== undefined) ask({ title: `Удалить «${f.name}»?`, text: 'Фильмы останутся в твоих списках.', ok: 'Удалить', danger: true }).then(y => {
+      if (!y) return;
+      db.folders = db.folders.filter(x => x !== f); for (const k in folderSel) if (folderSel[k] === f.id) folderSel[k] = null;
+      save(); L.onclose = null; popLayer(L); });
+  };
+  head(); grid();
 }
 // Свои окна вместо prompt/confirm: на iPhone с экрана «Домой» и во встроенных браузерах системные окна не показываются
 function ask({ title, text = '', input = false, value = '', ok = 'Готово', danger = false, extra = '' }) {
@@ -904,14 +1056,6 @@ function ask({ title, text = '', input = false, value = '', ok = 'Готово',
 async function newFolder() {
   const name = await ask({ title: 'Новая подборка', input: true, ok: 'Создать' }); if (!name) return null;
   const f = { id: 'f' + Date.now(), name, items: [] }; (db.folders = db.folders || []).push(f); save(); return f;
-}
-async function editFolder() {
-  const f = curFolder(); if (!f) return;
-  const name = await ask({ title: 'Подборка', input: true, value: f.name, ok: 'Сохранить', extra: 'Удалить подборку' });
-  if (name === 'extra') {
-    if (await ask({ title: `Удалить «${f.name}»?`, text: 'Фильмы останутся в твоих списках.', ok: 'Удалить', danger: true })) { db.folders = db.folders.filter(x => x !== f); folderSel[tab] = null; }
-  } else if (name) f.name = name;
-  save(); render();
 }
 function needKey() { return `<div class="empty">Нужен бесплатный ключ TMDB.<br>Добавь его в настройках (шестерёнка вверху).</div>`; }
 function renderResults() {
@@ -1654,7 +1798,7 @@ function pushLayer(kind, side) {
 }
 function popLayer(L = topLayer()) {
   const i = stack.indexOf(L); if (i < 0) return;
-  stack.splice(i, 1); L.el.classList.remove('open'); setTimeout(() => L.el.remove(), 320);
+  stack.splice(i, 1); if (L.onclose) L.onclose(); L.el.classList.remove('open'); setTimeout(() => L.el.remove(), 320);
   const t = topLayer();
   if (t && t.kind === 'item') relink(uid(t.it.type, t.it.id));
   cur = t && t.kind === 'item' ? t.it : null; openSeason = t ? t.openSeason : null;
@@ -1672,6 +1816,9 @@ const closeSheet = () => popLayer();
 function refreshMain() {
   const y = scrollY, rows = () => [...document.querySelectorAll('#main .scroller, #main .folders')], xs = rows().map(r => r.scrollLeft);
   render(); scrollTo(0, y); rows().forEach((r, i) => { if (xs[i]) r.scrollLeft = xs[i]; });
+  // Выбранная кассета (и карандаш рядом) всегда целиком на виду
+  const on = document.querySelector('#main .vhs.on'), row = on && on.parentNode;
+  if (row) { const pen = on.nextElementSibling, l = on.offsetLeft - 18, e = (pen && pen.matches('.vpen') ? pen : on), rt = e.offsetLeft + e.offsetWidth + 18 - row.clientWidth; if (row.scrollLeft > l) row.scrollLeft = l; else if (row.scrollLeft < rt) row.scrollLeft = rt; }
 }
 
 // ---------- Карточка ----------
@@ -1951,12 +2098,13 @@ $('#gear').addEventListener('click', openSettings);
 $('#main').addEventListener('click', e => {
   const fb = e.target.closest('[data-folder]');
   if (fb) { const v = fb.dataset.folder;
-    if (v === 'edit') return editFolder();
-    if (v === 'new') { newFolder().then(f => { if (f) { folderSel[tab] = f.id; render(); toast('Подборка создана'); } }); return; }
-    folderSel[tab] = v || null;
-    const y = scrollY; render(); scrollTo(0, y); return; }
+    if (v === 'edit') { const f = curFolder(); return f && openCollect(f, f.name); }
+    if (v === 'new') { ask({ title: 'Новая подборка', input: true, ok: 'Дальше' }).then(n => { if (n) openCollect(null, n); }); return; }
+    folderSel[tab] = v || null; refreshMain(); return; }
+  if (e.target.closest('[data-spin]')) return openPick();
+  if (e.target.closest('[data-fill]')) { const f = curFolder(); return f && openCollect(f, f.name); }
   const ab = e.target.closest('[data-air]'); if (ab) { airF = airF === ab.dataset.air ? 'all' : ab.dataset.air; try { localStorage.setItem('kino-air', airF); } catch {} const y = scrollY; render(); scrollTo(0, y); return; }
-  const sg = e.target.closest('[data-seg]'); if (sg) { seg[tab] = sg.dataset.seg; const y = scrollY; render(); scrollTo(0, y); return; }
+  const sg = e.target.closest('[data-seg]'); if (sg) { seg[tab] = sg.dataset.seg; refreshMain(); return; }
   if (e.target.closest('[data-mkcol]')) return createCollection();
   const cl = e.target.closest('[data-col]'); if (cl && cl.dataset.noclick) return; if (cl) { const v = cl.dataset.col; return openCollection(/^\d+$/.test(v) ? +v : v); }
   if (e.target.closest('[data-oscar]')) return openOscar();
@@ -2103,7 +2251,7 @@ function swipeSide(el, close) {
     const fast = Math.abs(dx) > 30 && Date.now() - t0 < 250;
     if (!ok || seg[tab] === target() || !(Math.abs(dx) > 70 || fast)) return move(0, true);
     const from = dx < 0 ? 60 : -60, y = scrollY;
-    seg[tab] = target(); render(); scrollTo(0, y);
+    seg[tab] = target(); refreshMain(); scrollTo(0, y);
     move(from, false, 0.3); void document.body.offsetWidth; move(0, true);
   };
   const onEnd = () => { off(); end(true); }, onCancel = () => { off(); end(false); };
