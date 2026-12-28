@@ -341,7 +341,7 @@ body[data-tab=search].scr .sbox::before{opacity:1!important}
 body[data-tab=search] header{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none}
 body[data-tab=search] #gear{pointer-events:auto}
 /* Стекло: поле поиска, шестерёнка, переключатель, кнопки */
-body[data-tab=search] #gear,body[data-tab=search] .search,.dtop .seg,.dacts button{background:rgba(120,126,146,.2);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 20px rgba(0,0,0,.18)}
+body[data-tab=search] #gear,body[data-tab=search] .search,.dtop .seg{background:rgba(120,126,146,.2);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 20px rgba(0,0,0,.18)}
 body[data-tab=search] #gear{border-radius:50%}
 body[data-tab=search] main{padding-top:calc(env(safe-area-inset-top) + 22px)}
 body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 22px);z-index:4;margin:0 56px 14px 0}
@@ -350,7 +350,7 @@ body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 
 .sbox .search:focus{box-shadow:inset 0 0 0 1.5px rgba(224,187,140,.65)}
 .sbox .mag{position:absolute;left:15px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:rgba(243,244,247,.6);pointer-events:none;z-index:1}
 .clr span{background:rgba(255,255,255,.2)}
-.deck{--bot:max(14px,calc(env(safe-area-inset-bottom) - 8px));display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top) - 80px - var(--bot) - 78px);height:calc(100dvh - env(safe-area-inset-top) - 80px - var(--bot) - 78px);min-height:380px}
+.deck{--bot:max(14px,calc(env(safe-area-inset-bottom) - 8px));display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top) - 80px - var(--bot) - 72px);height:calc(100dvh - env(safe-area-inset-top) - 80px - var(--bot) - 72px);min-height:380px}
 .dtop{flex:none;margin-bottom:14px}
 .dtop .seg{margin:0;height:40px;padding:3px;border-radius:20px}
 .dtop .seg button{height:34px;border-radius:17px;color:rgba(243,244,247,.7);font-weight:500}
@@ -374,23 +374,32 @@ body[data-tab=search] .sbox{position:sticky;top:calc(env(safe-area-inset-top) + 
 .dinfo p{margin:7px 0 0;font-size:15px;line-height:1.35;color:rgba(243,244,247,.78)}
 /* Куда улетит карточка: оттенок и круглый знак по центру */
 .stamp{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:12%;opacity:0;font-size:22px;font-weight:700;letter-spacing:-.3px;color:#fff;pointer-events:none}
-.stamp i{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;color:#0b0d12;box-shadow:0 14px 34px rgba(0,0,0,.4)}
-.stamp svg{width:44px;height:44px}
-.stamp.want{background:rgba(120,82,34,.55)}.stamp.want i{background:var(--gold)}
-.stamp.watched{background:rgba(18,92,60,.55)}.stamp.watched i{background:var(--green)}
-.stamp.skip{background:rgba(20,22,30,.62)}.stamp.skip i{background:#e7eaf1}
-/* Кнопки: тёмное стекло, металлическая кромка со светом сверху, стрелка на полированном диске */
-.dacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none;height:74px}
-.dacts button{--c:206,213,228;--a:#fbfcff;--b:#c3cad9;--d:#7f8799;position:relative;height:74px;min-width:0;border:1.2px solid transparent;border-radius:25px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.15px;color:#f6f7fa;-webkit-backdrop-filter:none;backdrop-filter:none;
-background:radial-gradient(120% 90% at 50% 0,rgba(var(--c),.26),rgba(var(--c),.05) 62%,transparent) padding-box,linear-gradient(#1b1e27,#0d0f15) padding-box,linear-gradient(165deg,var(--a),rgba(var(--c),.5) 26%,rgba(var(--c),.16) 58%,rgba(var(--c),.62)) border-box;
-box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 18px -12px rgba(0,0,0,.7),0 10px 22px -8px rgba(0,0,0,.6),0 8px 26px -10px rgba(var(--c),.38);transition:transform .18s cubic-bezier(.2,.8,.3,1),box-shadow .18s,opacity .2s}
-.dacts [data-dk=watched]{--c:70,205,138;--a:#c9ffe3;--b:#4fd394;--d:#1b8a58}
-.dacts [data-dk=want]{--c:228,186,130;--a:#fff0d6;--b:#e3b97f;--d:#a0713a}
-.dacts i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#12141a;background:linear-gradient(150deg,var(--a),var(--b) 46%,var(--d));box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 2px rgba(0,0,0,.25),0 3px 10px rgba(var(--c),.35)}
-.dacts svg{width:18px;height:18px}
-.dacts button:disabled{opacity:.35}
-.dacts button:active{transform:scale(.95)}
-.dacts .hot{transform:translateY(-3px) scale(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(var(--c),.9),0 12px 34px -4px rgba(var(--c),.75)}
+.stamp{--c:206,213,228;text-shadow:0 2px 10px rgba(0,0,0,.6);background:radial-gradient(75% 52% at 50% 46%,rgba(var(--c),.42),rgba(var(--k),.62) 70%,rgba(var(--k),.74))}
+.stamp svg{display:block;width:124px;height:124px;filter:drop-shadow(0 0 26px rgba(var(--c),.7)) drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+.stamp.want{--c:228,186,130;--k:62,40,14}
+.stamp.watched{--c:70,205,138;--k:8,48,31}
+.stamp.skip{--k:16,18,26}
+.stamp.hide{--c:226,132,126;--k:58,18,18;margin:0;width:auto;height:auto;border:0;border-radius:0}
+/* Кнопки подбора — лучи проектора из вкладок острова, в луче реквизит. Каждая ровно над своей вкладкой, «Спрятать» — над поиском */
+.dacts{display:flex;align-items:stretch;gap:10px;flex:none;height:80px;margin-bottom:-8px}
+.dacts .d3{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 6px}
+.dacts button{--c:206,213,228;position:relative;min-width:0;display:grid;place-items:center;transition:opacity .2s}
+.dacts [data-dk=watched]{--c:70,205,138}.dacts [data-dk=want]{--c:228,186,130}
+.dacts [data-dk=hide]{--c:226,132,126;flex:none;width:62px}
+.dacts button::before{content:'';position:absolute;left:0;right:0;top:-22px;bottom:-14px;-webkit-mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);-webkit-clip-path:polygon(0 0,100% 0,64% 100%,36% 100%);clip-path:polygon(0 0,100% 0,64% 100%,36% 100%);background:linear-gradient(0deg,rgba(var(--c),.95),rgba(var(--c),.42) 32%,rgba(var(--c),.12) 74%,rgba(var(--c),0));opacity:.8;transform-origin:50% 100%;transition:opacity .2s,transform .2s;pointer-events:none}
+.dacts [data-dk=hide]::before{top:18px;left:7px;right:7px;opacity:.6}
+.dacts i{position:relative;margin-top:-6px;transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.dacts [data-dk=hide] i{margin-top:14px}
+.dacts svg{display:block;width:42px;height:42px;filter:drop-shadow(0 0 9px rgba(var(--c),.75)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.dacts [data-dk=hide] svg{width:31px;height:31px}
+.dacts button:disabled{opacity:.3}
+.dacts button:active i{transform:scale(.88)}
+/* Палец дотянул карточку до решения или нажата кнопка — луч вспыхивает */
+.dacts .hot::before,.dacts .flare::before{opacity:1;transform:scaleX(1.12);background:linear-gradient(0deg,#fff,rgba(var(--c),1) 16%,rgba(var(--c),.75) 60%,rgba(var(--c),.15))}
+.dacts .hot i,.dacts .flare i{transform:translateY(-4px) scale(1.14)}
+/* Карточка сворачивается во вкладку, вкладка её «ловит» */
+.dcard.suck{position:fixed;right:auto;bottom:auto;z-index:30;pointer-events:none;transition:none;transform-origin:50% 50%;will-change:transform,opacity}
+.dcard.suck .stamp{transition:opacity .12s}
 .dcards .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;border-radius:28px;background:rgba(120,126,146,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:rgba(243,244,247,.78);font-size:17px}
 .dcards .empty .wide{width:auto;padding:0 22px;border:0;border-radius:23px;margin:0;background:rgba(255,255,255,.16);color:#fff}
 /* Пока грузится — мягкий перелив на месте карточек */
@@ -402,9 +411,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -10px 18px -12px rgba(0,0
 .skrow .sk{flex:none;width:124px;height:186px;border-radius:14px}
 body[data-tab=search] .shelf h3{font-size:21px}
 body[data-tab=search] .tile .s{color:rgba(243,244,247,.6)}
-@media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts,.dacts button{height:64px}.dacts button{gap:4px;border-radius:22px}.dacts i{width:28px;height:28px}}
-@media(prefers-reduced-motion:reduce){.dcard,#amb i,.dacts button{transition:none}.sk::after{animation:none}}
+@media(max-height:700px){.dinfo h2{font-size:24px}.dcards{margin-bottom:28px}.dacts{height:68px}.dacts svg{width:37px;height:37px}.dacts [data-dk=hide] svg{width:28px;height:28px}.stamp svg{width:104px;height:104px}}
+@media(prefers-reduced-motion:reduce){.dcard,#amb i,.dacts button,.dacts i,.dacts button::before{transition:none}.sk::after{animation:none}}
 #toast{bottom:calc(env(safe-area-inset-bottom) + 100px)}
+body[data-tab=search]:has(.deck) #toast{bottom:calc(env(safe-area-inset-bottom) + 178px)}
 /* Карточка: мягкий свет от постера */
 .layer{overflow-x:hidden}
 .hero{position:relative}
@@ -453,7 +463,7 @@ body[data-tab=search] .tile .s{color:rgba(243,244,247,.6)}
 </header>
 <div id="amb" aria-hidden="true"><i></i><i></i></div>
 <main id="main"></main>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mPt1" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fbfcff"/><stop offset=".45" stop-color="#b4bccd"/><stop offset="1" stop-color="#6b7385"/></linearGradient><linearGradient id="mPt2" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#b4bccd"/><stop offset="1" stop-color="#6b7385" stop-opacity=".75"/></linearGradient><linearGradient id="mAu1" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff3dc"/><stop offset=".45" stop-color="#e3b97f"/><stop offset="1" stop-color="#98652f"/></linearGradient><linearGradient id="mAu2" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#e3b97f"/><stop offset="1" stop-color="#98652f" stop-opacity=".75"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="dkW" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#fff0d6"/><stop offset=".5" stop-color="#e6bd85"/><stop offset="1" stop-color="#a87a42"/></linearGradient><linearGradient id="dkG" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#d6ffe9"/><stop offset=".5" stop-color="#5cdc9d"/><stop offset="1" stop-color="#1f9a62"/></linearGradient><linearGradient id="dkS" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#c5ccdb"/><stop offset="1" stop-color="#858da0"/></linearGradient><linearGradient id="dkR" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#ffe3df"/><stop offset=".5" stop-color="#e59189"/><stop offset="1" stop-color="#a04f48"/></linearGradient><linearGradient id="mPt1" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fbfcff"/><stop offset=".45" stop-color="#b4bccd"/><stop offset="1" stop-color="#6b7385"/></linearGradient><linearGradient id="mPt2" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#b4bccd"/><stop offset="1" stop-color="#6b7385" stop-opacity=".75"/></linearGradient><linearGradient id="mAu1" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff3dc"/><stop offset=".45" stop-color="#e3b97f"/><stop offset="1" stop-color="#98652f"/></linearGradient><linearGradient id="mAu2" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#e3b97f"/><stop offset="1" stop-color="#98652f" stop-opacity=".75"/></linearGradient></defs></svg>
 <nav>
 <div class="cap">
 <button data-tab="want" class="on"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path class="m1" fill-rule="evenodd" d="M5 9h26a2 2 0 0 1 2 2v3.6a3.6 3.6 0 0 0 0 6.8V25a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3.6a3.6 3.6 0 0 0 0-6.8V11a2 2 0 0 1 2-2z"/><path d="M23.5 11.5v13" stroke="#14161d" stroke-width="1.7" stroke-dasharray="2.3 2.2"/><path fill="#14161d" d="m13.2 13 1.55 3.2 3.5.48-2.55 2.44.63 3.48-3.13-1.67-3.13 1.67.63-3.48-2.55-2.44 3.5-.48z"/></svg>Посмотрю</button>
@@ -1159,17 +1169,25 @@ async function dkFill(t) {
   if (deckOn() && seg.search === t && document.querySelectorAll('.dcards .dcard:not(.fly)').length < 3) drawCards();
 }
 const genresOf = x => (x.g || []).map(n => DKN[n]).filter(Boolean).slice(0, 2).join(', ');
-const dkIc = { skip: '<path d="M6 6l12 12M18 6 6 18"/>', watched: '<path d="m5 12.8 4.6 4.6L19.2 7"/>', want: '<path d="M7 4h10a1 1 0 0 1 1 1v15.2l-6-4-6 4V5a1 1 0 0 1 1-1z"/>', left: '<path d="M20 12H4M10.5 5.5 4 12l6.5 6.5"/>', up: '<path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/>', right: '<path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/>' };
-const dkSvg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dkIc[k]}</svg>`;
+// Реквизит: попкорн — «Посмотрю», хлопушка — «Просмотрено», перемотка — «Пропустить», маска — «Спрятать»
+const dkIc = {
+  want: '<g fill="url(#dkW)"><circle cx="10.5" cy="12.5" r="4.4"/><circle cx="25.5" cy="12.5" r="4.4"/><circle cx="18" cy="8.3" r="5.2"/><circle cx="14" cy="13" r="4"/><circle cx="22" cy="13" r="4"/><path d="M7.2 15.5h21.6l-2.5 16a2.3 2.3 0 0 1-2.3 1.9H12a2.3 2.3 0 0 1-2.3-1.9z"/></g><g fill="#171922"><path d="M12.3 17h3l.8 14.8h-2.3zM20.7 17h3l-1.5 14.8h-2.3z"/></g><path d="M7.6 16.2h20.8" stroke="#171922" stroke-width="1.3" fill="none"/><path d="M13 9.5a3 3 0 0 1 2.5-3M22.5 11.5a2.5 2.5 0 0 1 3-1.2" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>',
+  watched: '<rect x="4.5" y="15.2" width="27" height="17" rx="3.2" fill="url(#dkG)"/><g transform="rotate(-13 5 13)"><rect x="4.5" y="7.6" width="27" height="6.2" rx="1.9" fill="url(#dkG)"/><path d="M9.5 7.6h4l-3 6.2h-4zM17.5 7.6h4l-3 6.2h-4zM25.5 7.6h4l-3 6.2h-4z" fill="#171922"/></g><path d="m12.8 23.8 3.8 3.7 7-7.3" stroke="#171922" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  skip: '<g fill="url(#dkS)" stroke="url(#dkS)" stroke-width="2.6" stroke-linejoin="round"><path d="M5.5 9.5v17L16 18z"/><path d="M17 9.5v17L27.5 18z"/></g><rect x="29.2" y="8.2" width="3.6" height="19.6" rx="1.8" fill="url(#dkS)"/>',
+  hide: '<path d="M5 8.5c4 1.7 8 1.7 13 .2 5 1.5 9 1.5 13-.2.8 11.5-3.7 20.5-13 23.5C8.7 29 4.2 20 5 8.5z" fill="url(#dkR)"/><path d="M9.5 15.2c2.2-1.7 4.6-1.5 6.2.5-2 1.4-4.4 1.3-6.2-.5zM26.5 15.2c-2.2-1.7-4.6-1.5-6.2.5 2 1.4 4.4 1.3 6.2-.5zM13 25.7c3.2-2.6 6.8-2.6 10 0-3.2-1.2-6.8-1.2-10 0z" fill="#171922"/>',
+};
+const dkSvg = k => `<svg viewBox="0 0 36 36" aria-hidden="true">${dkIc[k]}</svg>`;
 function dkCard(x) {
   const p = poster(x.poster, 'w500'), st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
-  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p></div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}</div>`;
+  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p></div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}${st('hide', 'Спрятать')}</div>`;
 }
 function renderDeck() {
   const el = $('#res'), t = seg.search, d = DK[t];
   if (!db.key) { el.innerHTML = needKey(); return; }
   if (!d.l) d.l = ((db.disc || {}).dk || {})[t] || null;
-  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts">${[['skip', 'left', 'Пропустить'], ['watched', 'up', 'Просмотрено'], ['want', 'right', 'Посмотрю']].map(([k, a, n]) => `<button data-dk="${k}"><i>${dkSvg(a)}</i><span>${n}</span></button>`).join('')}</div></div>`;
+  // Порядок — как у вкладок под кнопками
+  const bt = (k, n) => `<button data-dk="${k}" aria-label="${n}"><i>${dkSvg(k)}</i></button>`;
+  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts"><div class="d3">${bt('want', 'Посмотрю') + bt('watched', 'Просмотрено') + bt('skip', 'Пропустить')}</div>${bt('hide', 'Спрятать')}</div></div>`;
   drawCards();
 }
 function drawCards() {
@@ -1193,10 +1211,28 @@ function drawCards() {
   }
   if (l.length < 10 && !d.err) dkFill(t);
 }
-function dkAct(st, vx = 0, vy = 0) {
+// Карточка сворачивается и улетает в точку: по дуге, уменьшаясь; в конце вкладка коротко вспыхивает
+function dkSuck(c, st) {
+  const tab = st === 'hide' ? $('.dacts [data-dk=hide]') : $(`nav [data-tab=${st}]`), a = c.getBoundingClientRect(), g = (tab.querySelector('i') || tab.querySelector('svg')).getBoundingClientRect();
+  c.classList.remove('top'); c.classList.add('suck');
+  Object.assign(c.style, { transform: '', left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.appendChild(c); c.querySelector('.stamp.' + st).style.opacity = 1;
+  const X = g.left + g.width / 2 - a.left - a.width / 2, Y = g.top + g.height / 2 - a.top - a.height / 2, S = 26 / a.width, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const kf = []; for (let n = 0; n <= 20; n++) {
+    const p = n / 20, e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, y = Math.pow(p, 1.8) * Y - Math.sin(Math.PI * Math.min(1, p * 2)) * 14, k = 1 + (S - 1) * Math.pow(Math.sin(Math.PI / 2 * p), 1.5);
+    kf.push({ transform: `translate(${X * e}px,${y}px) scale(${k}) rotate(${Math.sin(Math.PI * p) * (X < 0 ? -7 : 7)}deg)`, opacity: p < 0.88 ? 1 : (1 - p) / 0.12 });
+  }
+  const m = c.animate(calm ? [{ opacity: 1 }, { opacity: 0 }] : kf, { duration: calm ? 180 : 520, easing: 'linear', fill: 'forwards' }), done = () => c.remove();
+  m.onfinish = done; setTimeout(done, 900);
+  const ic = tab.querySelector('i') || tab.querySelector('svg'), col = { want: '227,185,127', watched: '79,211,148', hide: '226,132,126' }[st];
+  if (!calm) ic.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.32) translateY(1px)', filter: `drop-shadow(0 0 10px rgba(${col},.95)) brightness(1.25)`, offset: .35 }, { transform: 'scale(.94)', offset: .7 }, { transform: 'scale(1)' }], { duration: 420, delay: 450, easing: 'ease-out' });
+}
+// btn — нажали кнопку, а не смахнули
+function dkAct(st, vx = 0, vy = 0, btn = false) {
   const c = $('.dcard.top'); if (!c) return;
   const id = c.dataset.dkid, base = pool[id]; if (!base) return;
-  if (st === 'skip') { (db.skipped = db.skipped || {})[id] = dayNo(); for (const k in db.skipped) if (!dkSkipped(k)) delete db.skipped[k]; save(); }
+  if (st === 'hide') { (db.hiddenItems = db.hiddenItems || {})[id] = { id: base.id, type: base.type, title: base.title, year: base.year, poster: base.poster, at: Date.now() }; save(); toast('Спрятано. Вернуть — в настройках'); }
+  else if (st === 'skip') { (db.skipped = db.skipped || {})[id] = dayNo(); for (const k in db.skipped) if (!dkSkipped(k)) delete db.skipped[k]; save(); }
   else {
     const it = { ...base, status: st }; delete it.why; delete it.whyP;
     if (st === 'watched') { it.watchedAt = Date.now(); if (it.type === 'tv') it.markAll = true; }
@@ -1205,6 +1241,8 @@ function dkAct(st, vx = 0, vy = 0) {
     if (navigator.onLine) loadDetails(it).then(() => { if (db.items[id] === it) save(); }).catch(() => {});
   }
   DK[base.type].err = '';
+  if (btn) { const f = $(`.dacts [data-dk=${st}]`); f.classList.add('flare'); clearTimeout(f.flT); f.flT = setTimeout(() => f.classList.remove('flare'), 480); }
+  if (btn && st !== 'skip') { dkSuck(c, st); drawCards(); return; }
   // Улетает в свою сторону, следующая уже под ней
   const w = innerWidth, to = st === 'want' ? [w * 1.3, vy] : st === 'skip' ? [-w * 1.3, vy] : [vx, -innerHeight];
   c.classList.remove('top'); c.classList.add('fly'); c.querySelector('.stamp.' + st).style.opacity = 1;
@@ -1213,7 +1251,7 @@ function dkAct(st, vx = 0, vy = 0) {
   drawCards();
 }
 $('#main').addEventListener('click', e => {
-  const a = e.target.closest('[data-dk]'); if (a) return dkAct(a.dataset.dk);
+  const a = e.target.closest('[data-dk]'); if (a) return dkAct(a.dataset.dk, 0, 0, true);
   const re = e.target.closest('[data-dkre]');
   if (re) { const d = DK[seg.search]; if (re.dataset.dkre === '2') { for (const k in db.skipped) if (k.startsWith(seg.search + '-')) delete db.skipped[k]; save(); } Object.assign(d, { l: null, seeds: null, i: 0, end: false, err: '' }); if (db.disc && db.disc.dk) delete db.disc.dk[seg.search]; drawCards(); }
 });
