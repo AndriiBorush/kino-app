@@ -482,6 +482,57 @@ body[data-tab=search]:has(.deck) #toast{bottom:calc(env(safe-area-inset-bottom) 
 .pult .go svg{width:18px;height:18px}
 .pult .k{display:grid;grid-template-columns:9px 9px;gap:5px 6px}
 .pult .k i{height:6px;border-radius:3px;background:#555a68}
+/* Настройки: билет со статистикой, ниже строки со значками */
+.ticket{position:relative;overflow:hidden;margin-bottom:14px;border-radius:22px;background:radial-gradient(120% 90% at 85% 0,rgba(224,187,140,.30),transparent 62%),linear-gradient(160deg,#2a2220,#14151c 70%);box-shadow:inset 0 0 0 1px rgba(224,187,140,.2)}
+.ticket .top{padding:18px 20px 16px}
+.ticket p{margin:0;color:var(--gold);font-size:14px;font-weight:600}
+.ticket .big{margin-top:2px;font-size:60px;font-weight:700;letter-spacing:-2.5px;line-height:1.08;font-variant-numeric:tabular-nums;background:linear-gradient(170deg,#fff3df,#e6bf89 60%,#b98a52);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ticket .big span{margin-left:9px;font-size:22px;font-weight:600;letter-spacing:-.2px}
+.ticket .sub{margin-top:4px;color:#b3aca4;font-size:14px}
+.ticket .cut{position:relative;height:0;margin:0 18px;border-top:2px dotted rgba(224,187,140,.32)}
+.ticket .cut::before,.ticket .cut::after{content:'';position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.ticket .cut::before{left:-28px}.ticket .cut::after{right:-28px}
+.ticket .low{padding:18px 20px}
+.ticket .share{height:6px;border-radius:3px;background:#5d6a86;overflow:hidden}
+.ticket .share i{display:block;height:100%;background:var(--gold);box-shadow:2px 0 0 #17171d}
+.ticket .sgrid{margin-top:14px}
+.ticket .sgrid div{display:flex;align-items:center;gap:10px;padding:0;border:0;border-radius:0;background:none}
+.ticket .sgrid b{font-size:30px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.ticket .sgrid span{margin:0;font-size:14px;line-height:1.3;color:var(--text)}
+.ticket .sgrid small{display:block;font-size:12.5px;color:#a19b96}
+.ticket .mv b{color:var(--gold)}.ticket .tv b{color:#a3b2d2}
+.set{border-radius:20px;background:var(--card);margin-bottom:14px;overflow:hidden}
+.srow,.set .ctry summary{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:58px;margin:0;padding:9px 16px;box-sizing:border-box;border:0;border-radius:0;background:none;color:var(--text);font-size:16px;line-height:1.25;text-align:left}
+.srow>span:not(.num,.chev),.set .ctry summary>span:not(.chev){flex:1;min-width:0}
+.srow small,.set .ctry summary small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.3}
+.set>*+*::before,.set>.ctry+.ctry summary::before{content:'';position:absolute;left:61px;right:0;top:0;height:1px;background:rgba(255,255,255,.07)}
+.set>.ctry{position:relative}
+.set .ctry[open] summary{margin-bottom:0}
+.set .ctry>:not(summary){margin-left:16px;margin-right:16px}
+.set .ctry>:last-child{margin-bottom:16px}
+.set .ctry>.field,.set .ctry>.wide{width:calc(100% - 32px)}
+.set .ctry>p{margin-top:4px;color:var(--muted);font-size:14px;line-height:1.45}
+.set .ctry>p a{color:var(--gold)}
+.set button.srow:active,.set summary:active{background:rgba(255,255,255,.05)}
+.srow .num{color:var(--muted)}.srow .chev{color:var(--muted);font-size:22px;line-height:1}
+.ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(224,187,140,.24),rgba(224,187,140,.09));box-shadow:inset 0 .5px 0 rgba(255,240,215,.35)}
+.ic svg{width:19px;height:19px}
+.srow .sw{background:#2a2e39}.srow .sw.on{background:linear-gradient(160deg,#f0cd9d,#c7965a)}
+.srow.col2{flex-wrap:wrap;padding-bottom:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:3px;border-radius:13px;background:#0b0d12}
+.pair button{height:36px;border-radius:10px;font-size:14px;color:var(--muted)}
+.pair button.on{background:#2b303c;color:var(--text);font-weight:600}
+.set.stats .sec{margin:8px 16px 10px;font-size:15px;color:var(--muted);font-weight:600}
+.set.stats .people{margin:0 0 14px;padding:0 16px}
+.note{margin:2px 6px 14px;color:var(--muted);font-size:13px;line-height:1.45}
+.seth{margin:-52px 60px 22px 0;font-size:30px;line-height:44px;letter-spacing:-.6px}
+.note.end{margin-top:22px;text-align:center;font-size:12px}
+/* Та же полка в карточке фильма: золотая кассета с галочкой — фильм в этой подборке */
+.vshelf.mine{margin:12px -16px 34px}
+.vhs .tick{position:absolute;z-index:2;right:3px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--gold);color:#14161d;display:grid;place-items:center}
+.vhs .tick svg{width:9px;height:9px}
+.vhs .tick+em{color:#ffe2b0}
+.vhs.on:has(.tick) span{top:20px}
 /* Случайный фильм: лента постеров крутится и останавливается на одном */
 .pick{overflow:hidden;background:radial-gradient(90% 55% at 50% 38%,#2a2119,#0b0c11 75%)}
 .pick .in{height:100%;display:flex;flex-direction:column;align-items:center;padding-top:calc(env(safe-area-inset-top) + 22px)}
@@ -953,19 +1004,27 @@ const folderSel = { want: null, watched: null };
 const noFolder = () => !db.hideFolders && folderSel[tab] === 'none';
 const inAnyFolder = i => (db.folders || []).some(f => f.items.includes(uid(i.type, i.id)));
 const curFolder = () => db.hideFolders ? null : (db.folders || []).find(f => f.id === folderSel[tab]) || null;
+// Кассета на полке: одна и та же на главной и в карточке фильма
+function cassette(attr, id, name, own, on, n, tick) {
+  // Размер надписи — по самому длинному слову, чтобы слова не рвались
+  const size = Math.max(8, Math.min(on ? 12.5 : 11.5, (on ? tick ? 58 : 74 : 56) / (Math.max(...name.split(/\s+/).map(w => w.length)) * .76), name.length > 22 ? 9.5 : 99)).toFixed(1);
+  // Высота, ширина и наклон — от самой подборки: кассеты стоят вразнобой, но не прыгают при перерисовке
+  let k = 7; for (const c of id) k = (k * 31 + c.charCodeAt(0)) % 9973;
+  const a = own ? own.items.map(x => db.items[x]).find(x => x && x.poster) : null;
+  const st = own ? `height:${80 + k % 5 * 3}px;width:${39 + k % 4 * 2}px;transform:rotate(${[0, -2.2, 0, 1.8, 0, 2.6, -1.4][k % 7]}deg);--h:${k * 47 % 360}` : `height:${id ? 82 : 90}px`;
+  return `<button ${attr} class="vhs${own ? '' : ' met'}${on ? ' on' : ''}" style="${on ? st.replace(/width:\d+px;/, '') : st}" aria-label="${esc(name)}, ${n}${tick ? on ? ', фильм здесь' : ', фильма здесь нет' : ''}">${a ? `<img src="${poster(a.poster)}" alt="" onerror="this.remove()">` : ''}<span style="font-size:${size}px">${esc(name)}</span>${tick && on ? `<i class="tick">${ckSvg}</i>` : ''}<em>${n}</em></button>`;
+}
+// Полка в карточке: нажал на кассету — фильм в подборке, ещё раз — убран
+function itemShelf(it) {
+  const id = uid(it.type, it.id);
+  return `<div class="vshelf mine"><div class="folders">${(db.folders || []).map(f => cassette(`data-tofolder="${f.id}"`, f.id, f.name, f, f.items.includes(id), f.items.filter(x => db.items[x]).length, 1)).join('')}<button data-tofolder="new" class="vhs blank" aria-label="Новая подборка"><span>новая</span><em>＋</em></button></div></div>`;
+}
 function folderBar() {
   if (db.hideFolders) return ''; // спрятано в настройках
   const fs = db.folders || [], sel = folderSel[tab];
-  // Размер надписи — по самому длинному слову, чтобы слова не рвались
-  const fs1 = (n, on) => Math.max(8, Math.min(on ? 12.5 : 11.5, (on ? 74 : 56) / (Math.max(...n.split(/\s+/).map(w => w.length)) * .76), n.length > 22 ? 9.5 : 99)).toFixed(1);
   const cas = (id, name, own) => {
-    const l = shownIn(id || null), on = (sel || '') === id;
-    // Высота, ширина и наклон — от самой подборки: кассеты стоят вразнобой, но не прыгают при перерисовке
-    let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 9973;
-    const a = own ? own.items.map(k => db.items[k]).find(x => x && x.poster) : null;
-    const st = own ? `height:${80 + n % 5 * 3}px;width:${39 + n % 4 * 2}px;transform:rotate(${[0, -2.2, 0, 1.8, 0, 2.6, -1.4][n % 7]}deg);--h:${n * 47 % 360}` : `height:${id ? 82 : 90}px`;
-    return `<button data-folder="${id}" class="vhs${own ? '' : ' met'}${on ? ' on' : ''}" style="${on ? st.replace(/width:\d+px;/, '') : st}" aria-label="${esc(name)}, ${l.length}">${a ? `<img src="${poster(a.poster)}" alt="" onerror="this.remove()">` : ''}<span style="font-size:${fs1(name, on)}px">${esc(name)}</span><em>${l.length}</em></button>`
-      + (on && own ? `<button data-folder="edit" class="vpen" aria-label="Изменить подборку">${penSvg}</button>` : '');
+    const on = (sel || '') === id;
+    return cassette(`data-folder="${id}"`, id, name, own, on, shownIn(id || null).length) + (on && own ? `<button data-folder="edit" class="vpen" aria-label="Изменить подборку">${penSvg}</button>` : '');
   };
   return `<div class="vshelf"><div class="folders">${cas('', 'Все')}${fs.length ? cas('none', 'Без подборок') : ''}${fs.map(f => cas(f.id, f.name, f)).join('')}<button data-folder="new" class="vhs blank" aria-label="Новая подборка"><span>новая</span><em>＋</em></button></div><button data-spin class="pult" aria-label="Выбрать случайно"><i class="led"></i><i class="go">${diceSvg}</i><i class="k"><i></i><i></i><i></i><i></i></i></button></div>`;
 }
@@ -1906,7 +1965,7 @@ function renderSheet() {
   let h = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="hero">${p ? `<i class="bd" style="background-image:url('${esc(p)}')"></i>` : ''}<div class="poster">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : esc(it.title)}<a class="play" href="${trailerUrl(it)}" target="_blank" rel="noopener" aria-label="Трейлер на YouTube"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a></div><h2>${esc(it.title)}</h2><div class="s">${meta}</div>${(st => st ? `<div class="status ${st.c}">${dot(st)}${st.t}</div>` : '')(tvState(it) || movieState(it))}</div>
   <div class="body"><div class="btns"><button data-st="want" class="${it.status === 'want' || it.status === 'watching' ? 'on' : ''}">${it.status === 'watching' ? 'Смотрю' : 'Посмотрю'}</button><button data-st="watched" class="${it.status === 'watched' ? 'on' : ''}">Просмотрено</button></div>`;
-  if (own) h += `<div class="chips folders" style="margin-top:14px">${(db.folders || []).map(f => `<button data-tofolder="${f.id}" class="${f.items.includes(uid(it.type, it.id)) ? 'on' : ''}">${esc(f.name)}</button>`).join('')}<button data-tofolder="new" class="add" aria-label="Новая подборка">＋</button></div>`;
+  if (own && !db.hideCardShelf) h += itemShelf(it); // прячется в настройках, сами подборки не меняются
   if (it.type === 'tv') {
     h += `<div class="sec">Сезоны</div>`;
     if (!it.seasons) h += `<p class="hint">${loading ? 'Загружаю сезоны…' : !db.key ? 'Сезоны появятся, когда добавишь ключ TMDB в настройках.' : 'Сезоны загрузятся, когда появится интернет.'}</p>`;
@@ -1931,7 +1990,9 @@ function renderSheet() {
   if (it.crew && it.crew.length) h += `<div class="sec">Съёмочная группа</div>${people(it.crew)}`;
   if (loading && it.type === 'movie') h += `<p class="hint" style="margin-top:20px">Загружаю жанры и актёров…</p>`;
   h += `<div class="bottom2"><button class="hide" id="hide">${hiddenMine(it) ? 'Вернуть из спрятанных' : 'Спрятать'}</button><button class="hide sim" id="similar">Похожие</button></div>`;
+  const was = L.el.querySelector('.mine .folders'), wx = was ? was.scrollLeft : 0;
   const y = L.el.scrollTop; L.el.innerHTML = h + '</div>'; L.el.scrollTop = y;
+  const now = L.el.querySelector('.mine .folders'); if (now && wx) now.scrollLeft = wx;
 }
 const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 function keep(it) {
@@ -2016,19 +2077,37 @@ function stats() {
   const top = m => Object.values(m).filter(p => p.n >= 2).sort((a, b) => b.n - a.n).slice(0, 10);
   return { movieMin, showMin, movies, eps, approx, actors: top(actors), makers: top(makers) };
 }
+// Значки и строки настроек
+const SETIC = {
+  star: '<path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500L12 16.300 7 19l1.100-5.500L4 9.700 9.600 9z"/>',
+  shelf: '<path d="M4 19.500h16M6 19V6.500h3.500V19M9.500 19V9H13v10M14 18.700l1.700-10.900 3 .5L17.200 19"/>',
+  live: '<path d="M4 7.500h16v10H4zM9 21h6M9 3l3 4 3-4"/>',
+  sort: '<path d="M4 7h12M4 12h8M4 17h5M17.500 10v9M14.500 16l3 3 3-3"/>',
+  studio: '<path d="M4 10h16v9H4zM4 10l1.500-4.500L20 7.500 19.500 10M9 6.200 8 10M14 6.800 13 10"/>',
+  genre: '<path d="M5 5h8v6a4 4 0 0 1-8 0zM13 9h6v6a4 4 0 0 1-7 2.600M7.500 8.500h.01M10.500 8.500h.01"/>',
+  globe: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c5 5 5 11 0 16M12 4c-5 5-5 11 0 16"/>',
+  eye: '<path d="M4 4l16 16M9.500 5.700A9 9 0 0 1 21 12a15 15 0 0 1-2.300 3M6.300 7.700A14 14 0 0 0 3 12c2 3.600 5.200 6 9 6 1.300 0 2.500-.3 3.600-.8"/>',
+  save: '<path d="M12 4v11M8 11l4 4 4-4M5 19.500h14"/>',
+  load: '<path d="M12 15V4M8 8l4-4 4 4M5 19.500h14"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2.500 2.500"/>'
+};
+const setIc = k => `<i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SETIC[k]}</svg></i>`;
+const chev = '<span class="chev">›</span>';
+const setSw = (attr, on, ic, t, sub) => `<button class="srow${on ? ' on' : ''}" ${attr} role="switch" aria-checked="${!!on}">${setIc(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span><i class="sw ${on ? 'on' : ''}"></i></button>`;
 function statsHtml() {
   const st = stats(), total = st.movieMin + st.showMin;
   const hm = m => Math.floor(m / 60).toLocaleString('ru') + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '');
   const fmtN = (n, a, b, c) => n.toLocaleString('ru') + ' ' + plural(n, a, b, c);
   if (!st.movies && !st.eps) return `<div class="card"><p style="margin:0">Статистика появится, когда отметишь просмотренные фильмы или серии.</p></div>`;
   const ppl = list => people(list.map(p => ({ ...p, role: fmtN(p.n, 'просмотр', 'просмотра', 'просмотров') })));
-  return `<div class="card stats"><p>Моя статистика${st.approx ? ' · примерно' : ''}</p>
-    <div class="big">${Math.round(total / 60).toLocaleString('ru')}<span> ${plural(Math.round(total / 60), 'час', 'часа', 'часов')}</span></div>
-    <div class="sub">${total.toLocaleString('ru')} ${plural(total, 'минута', 'минуты', 'минут')} · ${(total / 1440).toFixed(1).replace('.', ',')} суток</div>
-    <div class="sgrid"><div><b>${st.movies}</b><span>${plural(st.movies, 'фильм', 'фильма', 'фильмов')} · ${hm(st.movieMin)}</span></div><div><b>${st.eps}</b><span>${plural(st.eps, 'серия', 'серии', 'серий')} · ${hm(st.showMin)}</span></div></div>
-    ${st.actors.length ? `<div class="sec">Любимые актёры</div>${ppl(st.actors)}` : ''}
-    ${st.makers.length ? `<div class="sec">Любимые режиссёры и создатели</div>${ppl(st.makers)}` : ''}
-    ${!st.actors.length && !st.makers.length ? `<p style="margin:18px 0 0">Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.</p>` : ''}</div>`;
+  const faces = [...st.actors, ...st.makers], part = total ? Math.round(st.movieMin / total * 100) : 0;
+  const cell = (n, w, m, c) => `<div class="${c}"><b>${n.toLocaleString('ru')}</b><span>${w}<small>${hm(m)}</small></span></div>`;
+  return `<div class="ticket"><div class="top"><p>Просмотрено${st.approx ? ' · примерно' : ''}</p>
+    <div class="big">${Math.round(total / 60).toLocaleString('ru')}<span>${plural(Math.round(total / 60), 'час', 'часа', 'часов')}</span></div>
+    <div class="sub">${(total / 1440).toFixed(1).replace('.', ',')} суток перед экраном</div></div>
+    <div class="cut"></div>
+    <div class="low"><div class="share"><i style="width:${part}%"></i></div><div class="sgrid">${cell(st.movies, plural(st.movies, 'фильм', 'фильма', 'фильмов'), st.movieMin, 'mv')}${cell(st.eps, plural(st.eps, 'серия', 'серии', 'серий'), st.showMin, 'tv')}</div></div></div>
+    ${faces.length ? `<div class="set stats"><details class="ctry" data-d="p"><summary>${setIc('star')}<span>Любимые актёры и режиссёры<small>${esc(faces.slice(0, 2).map(p => p.name).join(', '))}${faces.length > 2 ? ' и другие' : ''}</small></span>${chev}</summary>${st.actors.length ? `<div class="sec">Актёры</div>${ppl(st.actors)}` : ''}${st.makers.length ? `<div class="sec">Режиссёры и создатели</div>${ppl(st.makers)}` : ''}</details></div>` : `<p class="note">Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.</p>`}`;
 }
 // Спрятанные — отдельный экран: постеры, поиск по названию, «Вернуть»
 function openHidden() {
@@ -2055,21 +2134,22 @@ async function openSettings() {
   L.redraw = openSettings;
   const y = L.el.scrollTop, opened = [...L.el.querySelectorAll('details[open]')].map(d => d.dataset.d);
   L.el.innerHTML = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><h2 style="margin:0 0 18px">Настройки</h2>${statsHtml()}
-  <h3 class="sech">Списки</h3>
-  <div class="card"><b class="lbl" style="font-weight:400">Показывать над списками</b><div class="chips"><button data-show="hideFolders" class="${db.hideFolders ? '' : 'on'}">Мои подборки</button><button data-show="hideAir" class="${db.hideAir ? '' : 'on'}">Идёт / Закончен</button></div>
-  <b class="lbl" style="font-weight:400">Что выше в «Сериалах»</b><div class="chips"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">Хочу посмотреть</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">Начал смотреть</button></div></div>
-  <div class="card"><button class="swrow" data-allstud="1"><span>Показывать все студии в карточке<small>Выключено — только главная</small></span><i class="sw ${db.allStudios ? 'on' : ''}"></i></button></div>
+  <div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><h2 class="seth">Настройки</h2>${statsHtml()}
+  <h3 class="sech">На главной</h3>
+  <div class="set">${setSw('data-show="hideFolders"', !db.hideFolders, 'shelf', 'Полка с подборками')}${setSw('data-show="hideAir"', !db.hideAir, 'live', 'Кнопки «Идёт» и «Закончен»', 'Над списком сериалов')}
+  <div class="srow col2">${setIc('sort')}<span>Первыми в «Сериалах»</span><div class="pair"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">Хочу посмотреть</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">Начал смотреть</button></div></div></div>
+  <h3 class="sech">В карточке фильма</h3>
+  <div class="set">${setSw('data-show="hideCardShelf"', !db.hideCardShelf, 'shelf', 'Полка с подборками', 'Если выключить, фильмы останутся в подборках')}${setSw('data-allstud="1"', db.allStudios, 'studio', 'Все студии', 'Если выключить, видна только главная')}</div>
   <h3 class="sech">Не показывать</h3>
-  <div class="card"><details class="ctry" data-d="g"><summary><span>Жанры<small data-gensum>${genSum()}</small></span><span class="chev">›</span></summary><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></details>
-  <details class="ctry" data-d="c"><summary><span>Страны<small data-ctrysum>${ctrySum()}</small></span><span class="chev">›</span></summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details>
-  <button class="navrow" id="hidlist"><span>Спрятанные вручную<small>${hid.length ? 'Посмотреть и вернуть' : 'Пока ничего. Кнопка «Спрятать» — внизу карточки'}</small></span><span class="num">${hid.length || ''}</span><span class="chev">›</span></button></div>
+  <div class="set"><details class="ctry" data-d="g"><summary>${setIc('genre')}<span>Жанры<small data-gensum>${genSum()}</small></span>${chev}</summary><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></details>
+  <details class="ctry" data-d="c"><summary>${setIc('globe')}<span>Страны<small data-ctrysum>${ctrySum()}</small></span>${chev}</summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details>
+  <button class="srow" id="hidlist">${setIc('eye')}<span>Спрятанные вручную<small>${hid.length ? 'Посмотреть и вернуть' : 'Кнопка «Спрятать» — внизу карточки'}</small></span><span class="num">${hid.length || ''}</span>${chev}</button></div>
   <h3 class="sech">Данные</h3>
-  <div class="card"><p>В списках ${n}. ${est} Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. Иногда сохраняй копию, например в iCloud Drive.</p>
-  <button class="wide" id="exp">Сохранить копию</button><button class="wide" id="imp">Восстановить из копии</button></div>
-  <div class="card"><details class="ctry" data-d="k" ${db.key ? '' : 'open'}><summary><span>Ключ TMDB<small>${db.key ? 'Подключён' : 'Нужен для поиска, подборок и обложек'}</small></span><span class="chev">›</span></summary><p>Бесплатно: зарегистрируйся на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> → Настройки → API. Подойдёт «API Key» или «API Read Access Token».</p>
+  <div class="set"><button class="srow" id="exp">${setIc('save')}<span>Сохранить копию<small>Например, в iCloud Drive</small></span>${chev}</button><button class="srow" id="imp">${setIc('load')}<span>Восстановить из копии</span>${chev}</button>
+  <details class="ctry" data-d="k" ${db.key ? '' : 'open'}><summary>${setIc('key')}<span>Ключ TMDB<small>${db.key ? 'Подключён' : 'Нужен для поиска, подборок и обложек'}</small></span>${chev}</summary><p>Бесплатно: зарегистрируйся на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> → Настройки → API. Подойдёт «API Key» или «API Read Access Token».</p>
   <input class="field" id="key" placeholder="Вставь ключ" value="${esc(db.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="wide" id="savekey">Сохранить ключ</button></details></div>
-  <p style="color:var(--muted);font-size:12px;text-align:center;line-height:1.5"><span id="ver"></span>Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.</p></div>`;
+  <p class="note">Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. В списках ${n}. ${est}</p>
+  <p class="note end"><span id="ver"></span>Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.</p></div>`;
   opened.forEach(k => { const d = L.el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; });
   L.el.scrollTop = y;
   // Какая версия сейчас на телефоне — по названию кэша (чтобы проверить, дошло ли обновление)
@@ -2125,10 +2205,10 @@ function layerClick(e, L) {
   if (t.id === 'imp') return $('#file').click();
   if (t.dataset.tofolder) {
     const id = uid(cur.type, cur.id), it = cur;
-    if (t.dataset.tofolder === 'new') { newFolder().then(f => { if (!f) return; f.items.push(id); save(); if (cur === it) renderSheet(); toast(`Добавлено в «${f.name}»`); }); return; }
+    if (t.dataset.tofolder === 'new') { newFolder().then(f => { if (!f) return; f.items.push(id); save(); if (cur === it) { renderSheet(); const q = stack[stack.length - 1].el.querySelector('.mine .folders'); if (q) q.scrollLeft = q.scrollWidth; } toast(`Добавлено в «${f.name}»`); }); return; }
     const f = (db.folders || []).find(x => x.id === t.dataset.tofolder); if (!f) return;
     const i = f.items.indexOf(id); if (i >= 0) f.items.splice(i, 1); else f.items.push(id);
-    save(); renderSheet(); return;
+    save(); renderSheet(); toast(i >= 0 ? `Убрано из «${f.name}»` : `Добавлено в «${f.name}»`); return;
   }
   if (t.id === 'similar') return openSimilar(cur);
   if (t.id === 'hide') {
@@ -2145,8 +2225,8 @@ function layerClick(e, L) {
     }); return;
   }
   if (t.dataset.order) { db.watchingFirst = t.dataset.order === '1'; save(); t.parentNode.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b === t)); refreshMain(); return; }
-  if (t.dataset.show) { const k = t.dataset.show; db[k] = !db[k]; save(); t.classList.toggle('on', !db[k]); refreshMain(); return; }
-  if (t.dataset.allstud) { db.allStudios = !db.allStudios; save(); t.querySelector('.sw').classList.toggle('on', db.allStudios); return; }
+  if (t.dataset.show) { const k = t.dataset.show; db[k] = !db[k]; save(); t.classList.toggle('on', !db[k]); t.setAttribute('aria-checked', !db[k]); t.querySelector('.sw').classList.toggle('on', !db[k]); refreshMain(); return; }
+  if (t.dataset.allstud) { db.allStudios = !db.allStudios; save(); t.setAttribute('aria-checked', !!db.allStudios); t.querySelector('.sw').classList.toggle('on', db.allStudios); return; }
   if (t.dataset.ctry) { const k = t.dataset.ctry, off = db.offLangs = db.offLangs || [], i = off.indexOf(k); if (i >= 0) off.splice(i, 1); else off.push(k); save(); results = null; colMix = {}; t.classList.toggle('on'); t.closest('details').querySelector('[data-ctrysum]').textContent = ctrySum(); return; }
   if (t.dataset.genre) { const k = t.dataset.genre, off = db.offGenres = db.offGenres || [], i = off.indexOf(k); if (i >= 0) off.splice(i, 1); else off.push(k); save(); results = null; t.classList.toggle('on'); t.closest('details').querySelector('[data-gensum]').textContent = genSum(); return; }
   if (t.dataset.st) return setStatus(t.dataset.st);
