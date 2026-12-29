@@ -154,7 +154,7 @@ button.person{display:block}
 .sw.on::after{transform:translateX(20px)}
 .season{position:relative}
 .season.swiping{overflow:hidden;border-radius:14px}
-.season.swiping::before{content:'✓ Весь сезон';position:absolute;top:0;right:0;left:0;height:var(--hh,56px);display:flex;align-items:center;justify-content:flex-end;padding:0 18px;background:#2f6b3f;color:#fff;font-weight:600;border-radius:14px}
+.season.swiping::before{content:var(--ws,'✓ Весь сезон');position:absolute;top:0;right:0;left:0;height:var(--hh,56px);display:flex;align-items:center;justify-content:flex-end;padding:0 18px;background:#2f6b3f;color:#fff;font-weight:600;border-radius:14px}
 .season.ready::before{background:#34c759}
 .season .head{position:relative;transition:transform .2s;background:var(--card)}
 .season.swiping .head{transition:none}
@@ -576,6 +576,7 @@ body[data-tab=search]:has(.deck) #toast{bottom:calc(env(safe-area-inset-bottom) 
 .cdel{display:block;margin:30px auto 0;height:44px;padding:0 20px;border:0;background:none;color:var(--red);font-size:15px}
 .fillb{display:block;margin:18px auto 0;height:44px;padding:0 22px;border:0;border-radius:22px;background:var(--gold);color:#14161d;font-size:15px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.pick .cap,.pick .strip .poster{transition:none}}
+.sgap{height:22px}.vshelf+.sgap{height:2px}
 </style>
 </head>
 <body data-tab="want">
@@ -600,6 +601,449 @@ body[data-tab=search]:has(.deck) #toast{bottom:calc(env(safe-area-inset-bottom) 
 const KEY = 'kino-data', TMDB = 'https://api.themoviedb.org/3', IMG = 'https://image.tmdb.org/t/p/';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---------- Язык ----------
+// Язык — отдельная короткая запись; переключение перезапускает страницу, поэтому EN не меняется на ходу.
+// Русские данные фильмов — основные и не трогаются, английские лежат рядом в it.en
+let EN = false; try { EN = localStorage.getItem('kino-lang') === 'en'; } catch {}
+const LANG = EN ? 'en' : 'ru', LOC = EN ? 'en-US' : 'ru';
+// Русская надпись → английская. Нет в списке — покажется по-русски
+const ENG = {
+  "Не получается сохранить": "Can’t save",
+  "Последние изменения могут пропасть после закрытия. Сохрани копию.": "Your latest changes may be lost after closing. Save a backup.",
+  "Сохранить копию": "Save a backup",
+  "Готов, работает и без интернета": "Ready, works offline too",
+  "Загружаю английские названия:": "Downloading English titles:",
+  "из": "of",
+  "Названия докачаются, когда будет интернет": "Titles will download when you’re online",
+  "января": "January",
+  "февраля": "February",
+  "марта": "March",
+  "апреля": "April",
+  "мая": "May",
+  "июня": "June",
+  "июля": "July",
+  "августа": "August",
+  "сентября": "September",
+  "октября": "October",
+  "ноября": "November",
+  "декабря": "December",
+  "январь": "January",
+  "февраль": "February",
+  "март": "March",
+  "апрель": "April",
+  "май": "May",
+  "июнь": "June",
+  "июль": "July",
+  "август": "August",
+  "сентябрь": "September",
+  "октябрь": "October",
+  "ноябрь": "November",
+  "декабрь": "December",
+  "янв": "Jan",
+  "фев": "Feb",
+  "мар": "Mar",
+  "апр": "Apr",
+  "июн": "Jun",
+  "июл": "Jul",
+  "авг": "Aug",
+  "сен": "Sep",
+  "окт": "Oct",
+  "ноя": "Nov",
+  "дек": "Dec",
+  "Загружаю серии…": "Loading episodes…",
+  "Список серий появится при интернете.": "The episode list will appear when you’re online.",
+  "Серии ещё не объявлены.": "Episodes haven’t been announced yet.",
+  "дата ?": "date ?",
+  "сезон": "season",
+  "сезона": "seasons",
+  "сезонов": "seasons",
+  "Завершён ·": "Ended ·",
+  "Закрыт ·": "Cancelled ·",
+  "Выходит · серия": "Airing · episode",
+  "Сезон": "Season",
+  "дата не объявлена": "date not announced",
+  "в работе · дата не объявлена": "in production · date not announced",
+  "Ждём сезон": "Waiting for season",
+  "· дата не объявлена": "· date not announced",
+  "В кино с": "In cinemas from",
+  "Дата выхода не объявлена": "Release date not announced",
+  "В хорошем качестве с": "In good quality from",
+  "В кино · в хорошем качестве ещё нет": "In cinemas · not in good quality yet",
+  "Подборки": "Discover",
+  "В «Посмотрю»": "In Watchlist",
+  "Просмотрено": "Watched",
+  "Смотрю": "Watching",
+  "Посмотрю": "Watchlist",
+  "Убрано из списков": "Removed from your lists",
+  "Добавлено в «Посмотрю»": "Added to Watchlist",
+  "Отмечено как просмотренное": "Marked as watched",
+  "· сериал": "· series",
+  "Дальше: С": "Next: S",
+  "· Э": "· E",
+  "Ждём новый сезон": "Waiting for a new season",
+  "Фильмы": "Movies",
+  "Сериалы": "Series",
+  "Идёт": "Airing",
+  "Закончен": "Ended",
+  "Дальше: сезон": "Next: season",
+  ", серия": ", episode",
+  "Досмотрен": "Finished",
+  "фильмы": "movies",
+  "сериалы": "series",
+  "Ещё нет в сети": "Not online yet",
+  "Начал смотреть": "Started watching",
+  "в списке": "on the list",
+  "Здесь будут": "This is the place for",
+  ", которые хочешь посмотреть.": "you want to watch.",
+  "Найди их в «Поиске» или «Подборках».": "Find them in Search or Discover.",
+  "просмотрено": "watched",
+  "Пока пусто. Отметь": "Nothing here yet. Mark a",
+  "«Просмотрено» — он появится здесь.": "as Watched and it will appear here.",
+  "фильм": "movie",
+  "сериал": "series",
+  "Фильм или сериал": "Movie or series",
+  "Стереть": "Clear",
+  "В подборке «": "The list “",
+  "» пока пусто.": "” is empty.",
+  "Добавить": "Add",
+  ", фильм здесь": ", movie is here",
+  ", фильма здесь нет": ", movie is not here",
+  "Показать полку с подборками": "Show the shelf with my lists",
+  "Новая подборка": "New list",
+  "новая": "new",
+  "Убрать полку": "Hide the shelf",
+  "Изменить подборку": "Edit list",
+  "Выбрать случайно": "Pick at random",
+  "Все": "All",
+  "Без подборок": "Not in any list",
+  "фильмов": "movies",
+  "сериалов": "series",
+  "Здесь пока нечего включить": "Nothing to play here yet",
+  "Здесь нет": "Nothing here:",
+  "Крутить ещё": "Spin again",
+  "ч": "h",
+  "мин": "min",
+  "В этом списке пока нет": "Nothing on this list yet:",
+  "«": "“",
+  "» на полке": "” is on the shelf",
+  "Сохранено": "Saved",
+  "Отмена": "Cancel",
+  "Готово": "Done",
+  "<button class=\"cdel\" data-cdel>Удалить подборку</button>": "<button class=\"cdel\" data-cdel>Delete list</button>",
+  "Название": "Name",
+  "Сохранить": "Save",
+  "Удалить «": "Delete “",
+  "»?": "”?",
+  "Фильмы останутся в твоих списках.": "The movies will stay in Watchlist and Watched.",
+  "Удалить": "Delete",
+  "Создать": "Create",
+  "Нужен бесплатный ключ TMDB.": "You need a free TMDB key.",
+  "Добавь его в настройках (шестерёнка вверху).": "Add it in Settings (the gear at the top).",
+  "Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.": "No internet. Search will work once you’re online. Your lists are available without it.",
+  "Скрыто настройками": "Hidden by your settings",
+  "Подходит по названию, но ты скрыл этот жанр, страну или сам фильм": "The title matches, but you’ve hidden this genre, country or the title itself",
+  "Ничего не нашлось.": "Nothing found.",
+  "Возможно, ты искал": "Maybe you meant",
+  "Точного совпадения нет. Возможно, ты искал:": "No exact match. Maybe you meant:",
+  "Ключ TMDB не подходит. Проверь его в настройках.": "The TMDB key doesn’t work. Check it in Settings.",
+  "Не получилось загрузить. Проверь интернет.": "Couldn’t load. Check your internet.",
+  "Аниме": "Anime",
+  "Мультфильмы и аниме": "Animation and anime",
+  "Ужасы": "Horror",
+  "Документальное": "Documentary",
+  "Реалити и ток-шоу": "Reality and talk shows",
+  "Детское и семейное": "Kids and family",
+  "Мелодрамы": "Romance",
+  "Музыкальные": "Music",
+  "Вестерны": "Westerns",
+  "Военные": "War",
+  "Фэнтези и фантастика": "Fantasy and sci-fi",
+  "Криминал": "Crime",
+  "Комедии": "Comedy",
+  "Триллеры": "Thrillers",
+  "Боевики": "Action",
+  "Исторические": "History",
+  "Драмы": "Drama",
+  "Япония": "Japan",
+  "Корея": "Korea",
+  "Китай": "China",
+  "Гонконг": "Hong Kong",
+  "Индия": "India",
+  "Таиланд": "Thailand",
+  "Турция": "Turkey",
+  "Россия": "Russia",
+  "Украина": "Ukraine",
+  "Польша": "Poland",
+  "Франция": "France",
+  "Германия": "Germany",
+  "Италия": "Italy",
+  "Испания и Латинская Америка": "Spain and Latin America",
+  "Бразилия и Португалия": "Brazil and Portugal",
+  "Швеция": "Sweden",
+  "Дания": "Denmark",
+  "Норвегия": "Norway",
+  "Финляндия": "Finland",
+  "Нидерланды": "Netherlands",
+  "Арабские страны": "Arab countries",
+  "Иран": "Iran",
+  "Израиль": "Israel",
+  "Индонезия": "Indonesia",
+  "Филиппины": "Philippines",
+  "Скрыто:": "Hidden:",
+  "Ничего не скрыто": "Nothing hidden",
+  "Фантастика, от которой не оторваться": "Sci-fi you can’t put down",
+  "Фильмы, после которых долго думаешь": "Movies that stay with you",
+  "Детективы и расследования": "Detectives and investigations",
+  "Триллеры с неожиданным финалом": "Thrillers with a twist ending",
+  "Комедии на вечер": "Comedies for tonight",
+  "Боевики, где не скучно": "Action that’s never boring",
+  "Фэнтези и волшебные миры": "Fantasy and magical worlds",
+  "Ужасы, от которых не уснёшь": "Horror that will keep you awake",
+  "Про войну": "About war",
+  "Истории любви": "Love stories",
+  "Мультфильмы не только для детей": "Animation not just for kids",
+  "Аниме-фильмы": "Anime movies",
+  "Лучшее из 80-х": "Best of the 80s",
+  "Лучшее из 90-х": "Best of the 90s",
+  "Лучшее из 2000-х": "Best of the 2000s",
+  "Корейское кино": "Korean cinema",
+  "Французское кино": "French cinema",
+  "Японское кино": "Japanese cinema",
+  "Короткие — до полутора часов": "Short: up to an hour and a half",
+  "Эпики на целый вечер": "Epics for the whole evening",
+  "Музыка и музыканты": "Music and musicians",
+  "Недооценённые жемчужины": "Underrated gems",
+  "Лучшее за": "Best of",
+  "год": "",
+  "Лучшие фильмы всех времён": "Best movies of all time",
+  "Криминальные сериалы": "Crime series",
+  "Детективные": "Detective series",
+  "Фантастика и фэнтези": "Sci-fi and fantasy",
+  "Комедийные": "Comedy series",
+  "Сильные драмы": "Powerful dramas",
+  "Аниме-сериалы": "Anime series",
+  "Мультсериалы для взрослых": "Animated series for adults",
+  "Война и политика": "War and politics",
+  "Документальные": "Documentaries",
+  "Корейские дорамы": "Korean dramas",
+  "Британские сериалы": "British series",
+  "Испанские сериалы": "Spanish series",
+  "Мини-сериалы — за пару вечеров": "Miniseries for a couple of evenings",
+  "Классика 90-х и 2000-х": "Classics of the 90s and 2000s",
+  "Новые сериалы": "New series of",
+  "года": "",
+  "Недооценённые": "Underrated",
+  "Затягивают с первой серии": "Hooked from episode one",
+  "Семейные": "Family",
+  "Лучшие сериалы всех времён": "Best series of all time",
+  "Популярное на этой неделе": "Popular this week",
+  "боевик": "action",
+  "приключения": "adventure",
+  "мультфильм": "animation",
+  "комедия": "comedy",
+  "криминал": "crime",
+  "документальный": "documentary",
+  "драма": "drama",
+  "семейный": "family",
+  "фэнтези": "fantasy",
+  "история": "history",
+  "ужасы": "horror",
+  "музыка": "music",
+  "детектив": "mystery",
+  "мелодрама": "romance",
+  "фантастика": "sci-fi",
+  "триллер": "thriller",
+  "военный": "war",
+  "вестерн": "western",
+  "боевик и приключения": "action and adventure",
+  "детский": "kids",
+  "реалити": "reality",
+  "фантастика и фэнтези": "sci-fi and fantasy",
+  "мыльная опера": "soap opera",
+  "война и политика": "war and politics",
+  "Пропустить": "Skip",
+  "Спрятать": "Hide",
+  "<div class=\"sk\" role=\"status\" aria-label=\"Подбираю\"></div>": "<div class=\"sk\" role=\"status\" aria-label=\"Finding movies\"></div>",
+  "Нет интернета. Новые карточки появятся, когда будет связь.": "No internet. New cards will appear once you’re online.",
+  "<button class=\"wide\" data-dkre=\"1\">Попробовать ещё раз</button>": "<button class=\"wide\" data-dkre=\"1\">Try again</button>",
+  "Пока это всё, что нашлось по твоим спискам.": "That’s everything we found from your lists for now.",
+  "<button class=\"wide\" data-dkre=\"2\">Показать пропущенные</button>": "<button class=\"wide\" data-dkre=\"2\">Show skipped</button>",
+  "Спрятано. Вернуть — в настройках": "Hidden. You can bring it back in Settings",
+  "Загружаю…": "Loading…",
+  "Подборки появятся, когда будет интернет.": "Collections will appear when you’re online.",
+  "Фильмы для тебя": "Movies for you",
+  "Сериалы для тебя": "Series for you",
+  "По тому, что ты смотрел и собираешься": "Based on what you’ve watched and plan to watch",
+  "Коллекции": "Collections",
+  "＋ Создать": "＋ Create",
+  "★ В избранные": "★ To favorites",
+  "новый": "new",
+  "новых": "new",
+  "Избранные подборки": "Favorite collections",
+  "Весь каталог": "Full catalog",
+  "Премия Оскар": "Academy Awards",
+  "Победители по годам": "Winners by year",
+  "Загружаю коллекции…": "Loading collections…",
+  "Коллекции появятся, когда будет интернет.": "Collections will appear when you’re online.",
+  "Добавлено в избранные подборки": "Added to favorite collections",
+  "Коллекция удалена": "Collection deleted",
+  "Похоже на «": "Similar to “",
+  "Новая коллекция": "New collection:",
+  "Напиши как хочешь: «американские комедии», «про маму», «похожее на сериал Теория большого взрыва», «фантастика 80-х», «про космос».": "Write it your way: “American comedies”, “about mothers”, “similar to The Big Bang Theory”, “80s sci-fi”, “about space”.",
+  "Нужен интернет": "You need to be online",
+  "Ищу…": "Searching…",
+  "Ничего не нашлось. Попробуй другими словами": "Nothing found. Try different words",
+  "Загрузится, когда будет интернет": "It will load when you’re online",
+  "★ В избранном": "★ In favorites",
+  "☆ В избранное": "☆ To favorites",
+  "<button class=\"more del\" data-delcol=\"1\">Удалить коллекцию</button>": "<button class=\"more del\" data-delcol=\"1\">Delete collection</button>",
+  "Убрано из избранных подборок": "Removed from favorite collections",
+  "Удалить коллекцию?": "Delete collection?",
+  "» пропадёт из подборок.": "” will disappear from Discover.",
+  "Остальное — когда будет интернет": "The rest will load when you’re online",
+  "Премия Оскар ·": "Academy Awards ·",
+  "победа": "win",
+  "победы": "wins",
+  "побед": "wins",
+  "«Оскар»": "Oscar",
+  "«Оскара»": "Oscars",
+  "«Оскаров»": "Oscars",
+  "Не удалось загрузить список премий": "Couldn’t load the awards list",
+  "Церемония": "Ceremony",
+  "· фильмы": "· movies of",
+  "Этот год откроется, когда будет интернет.": "This year will open when you’re online.",
+  "Победители": "Winners",
+  "Номинанты": "Nominees",
+  "Похожие": "Similar",
+  "на «": "to “",
+  "»": "”",
+  "Похожие откроются, когда будет интернет.": "Similar titles will open when you’re online.",
+  "Похожих не нашлось.": "Nothing similar found.",
+  "Фильмография откроется, когда будет интернет.": "The filmography will open when you’re online.",
+  "Уже видел": "Already seen",
+  "Актёр": "Actor",
+  "Режиссёр": "Director",
+  "Сценарист": "Writer",
+  "Продюсер": "Producer",
+  "Композитор": "Composer",
+  "Оператор": "Cinematographer",
+  "род.": "b.",
+  "🎬 Фильмы": "🎬 Movies",
+  "📺 Сериалы": "📺 Series",
+  "<div class=\"empty\">Ничего не нашлось.</div>": "<div class=\"empty\">Nothing found.</div>",
+  "Не нашёл этого человека в TMDB.": "Couldn’t find this person on TMDB.",
+  "<span class=\"seen2\" aria-label=\"Уже видел\"><svg viewBox=\"0 0 24 16\"><path d=\"M1.5 8.5l4 4 8-9M9.5 12.5l1 1 11-11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span>": "<span class=\"seen2\" aria-label=\"Already seen\"><svg viewBox=\"0 0 24 16\"><path d=\"M1.5 8.5l4 4 8-9M9.5 12.5l1 1 11-11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span>",
+  "Закрыть": "Close",
+  "трейлер на русском": "trailer",
+  "Трейлер на YouTube": "Trailer on YouTube",
+  "Загружаю сезоны…": "Loading seasons…",
+  "Сезоны появятся, когда добавишь ключ TMDB в настройках.": "Seasons will appear once you add a TMDB key in Settings.",
+  "Сезоны загрузятся, когда появится интернет.": "Seasons will load when you’re online.",
+  "серия": "episode",
+  "серии": "episodes",
+  "серий": "episodes",
+  "с": "from",
+  "· ещё": "· more to come:",
+  "Снять отметки": "Clear marks",
+  "Отметить весь сезон": "Mark whole season",
+  "Описание": "Overview",
+  "Студии и страна": "Studios and country",
+  "Студия и страна": "Studio and country",
+  "Страна": "Country",
+  "Жанры": "Genres",
+  "Актёры": "Cast",
+  "Съёмочная группа": "Crew",
+  "Загружаю жанры и актёров…": "Loading genres and cast…",
+  "Вернуть из спрятанных": "Unhide",
+  "Убрать из списков?": "Remove from your lists?",
+  "Отметки серий «": "Episode marks for “",
+  "» тоже удалятся.": "” will be deleted too.",
+  "Убрать": "Remove",
+  "Статистика появится, когда отметишь просмотренные фильмы или серии.": "Stats will appear once you mark movies or episodes as watched.",
+  "просмотр": "watched",
+  "просмотра": "watched",
+  "просмотров": "watched",
+  "суток перед экраном": "days in front of the screen",
+  "· примерно": "· approx.",
+  "час": "hour",
+  "часа": "hours",
+  "часов": "hours",
+  "фильма": "movies",
+  "Любимые актёры и режиссёры": "Favorite actors and directors",
+  "Режиссёры и создатели": "Directors and creators",
+  "Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.": "Favorite actors and directors will appear once someone shows up in at least two movies or series you’ve watched.",
+  "Их нет в поиске, подборках и списках ·": "Not shown in search, Discover or lists ·",
+  "Вернуть": "Unhide",
+  "Такого среди спрятанных нет.": "Nothing like that among hidden titles.",
+  "Пока ничего не спрятано.<br>Кнопка «Спрятать» — внизу карточки фильма.": "Nothing hidden yet.<br>The Hide button is at the bottom of a movie card.",
+  "Спрятанные": "Hidden titles",
+  "<input class=\"search\" type=\"search\" placeholder=\"Найти по названию\" autocomplete=\"off\">": "<input class=\"search\" type=\"search\" placeholder=\"Find by title\" autocomplete=\"off\">",
+  "» снова показывается": "” is visible again",
+  "Приложение занимает около": "The app takes up about",
+  "МБ.": "MB.",
+  "Настройки": "Settings",
+  "Язык": "Language",
+  "Русский": "Русский",
+  "На главной": "Home screen",
+  "Первыми в «Сериалах»": "Show first in Series",
+  "Хочу посмотреть": "Watchlist",
+  "В карточке фильма": "On the movie card",
+  "Не показывать": "Don’t show",
+  "Страны": "Countries",
+  "Спрятанные вручную": "Hidden by hand",
+  "Данные": "Data",
+  "Например, в iCloud Drive": "For example, to iCloud Drive",
+  "Восстановить из копии": "Restore from a backup",
+  "Ключ TMDB": "TMDB key",
+  "Бесплатно: зарегистрируйся на": "It’s free: sign up at",
+  "→ Настройки → API. Подойдёт «API Key» или «API Read Access Token».": "→ Settings → API. Use the “API Key” or the “API Read Access Token”.",
+  "Вставь ключ": "Paste the key",
+  "Сохранить ключ": "Save key",
+  "Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. В списках": "Everything is stored only on this phone: delete the icon and the data is gone. Titles on your lists:",
+  "Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.": "Movie data: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.",
+  "Полка с подборками": "Shelf with my lists",
+  "На главной и в карточках": "On the home screen and movie cards",
+  "Кнопки «Идёт» и «Закончен»": "“Airing” and “Ended” buttons",
+  "Над списком сериалов": "Above the series list",
+  "Все студии": "All studios",
+  "Если выключить, видна только главная": "When off, only the main one is shown",
+  "Полка в карточке": "Shelf on the movie card",
+  "Если выключить, останется только на главной": "When off, it stays only on the home screen",
+  "Посмотреть и вернуть": "View and bring back",
+  "Кнопка «Спрятать» — внизу карточки": "The Hide button is at the bottom of a card",
+  "Подключён": "Connected",
+  "Нужен для поиска, подборок и обложек": "Needed for search, collections and posters",
+  "Версия": "Version",
+  "Восстановить из копии?": "Restore from a backup?",
+  "записей. Текущие списки заменятся.": "titles. Your current lists will be replaced.",
+  "Восстановить": "Restore",
+  "Восстановлено": "Restored",
+  "Это не файл копии": "This isn’t a backup file",
+  "Дальше": "Next",
+  "— просмотрена": "marked as watched",
+  "Ключ сохранён": "Key saved",
+  "Добавлено в «": "Added to “",
+  "Убрано из «": "Removed from “",
+  "Возвращено": "Unhidden",
+  "Спрятать?": "Hide?",
+  "» пропадёт отовсюду. Вернуть можно в настройках.": "” will disappear everywhere. You can bring it back in Settings.",
+  "Спрятано": "Hidden",
+  "Нет интернета": "No internet",
+  "Меню станет английским сразу, а названия фильмов докачаются, когда появится связь.": "The menu will switch to English right away, and movie titles will download once you’re online.",
+  "Включить": "Turn on",
+  "отмечен": "marked",
+  "Поиск": "Search",
+  "Создатель": "Creator",
+  "Сценарий": "Writer",
+  "Автор книги": "Author of the book",
+  "США": "USA",
+};
+const OSCEN = {"Q102427": "Best Picture", "Q103360": "Best Director", "Q103618": "Best Actress", "Q103916": "Best Actor", "Q105304": "Best International Feature Film", "Q106291": "Best Supporting Actor", "Q106301": "Best Supporting Actress", "Q106800": "Best Animated Feature", "Q107258": "Best Adapted Screenplay", "Q111332": "Best Documentary Feature", "Q112243": "Best Original Song", "Q116197098": "Certificate of Merit", "Q131520": "Best Cinematography", "Q1324407": "Best Live Action Short Film", "Q137423654": "Best Casting", "Q1401974": "Best Short Subject (two-reel)", "Q1425151": "Best Documentary Short", "Q2032630": "Special Achievement Award", "Q21995136": "Best Cinematography (color)", "Q21995139": "Best Cinematography (black-and-white)", "Q21995338": "Best Director (drama)", "Q22117120": "Best Screenplay", "Q22120066": "Best Costume Design (color)", "Q22120095": "Best Costume Design (black-and-white)", "Q22235305": "Best Score (musical or comedy)", "Q22235329": "Best Score (drama)", "Q22253131": "Best Art Direction (color)", "Q22253133": "Best Art Direction (black-and-white)", "Q22335251": "Best Short Subject (one-reel)", "Q22344608": "Best Original Song", "Q22752734": "Best Score", "Q22752811": "Best Adaptation Score", "Q22752868": "Best Original Score (drama or comedy)", "Q22917729": "Best Special Effects", "Q2297175": "Best Short Subject (novelty)", "Q277536": "Best Costume Design", "Q277751": "Best Production Design", "Q281939": "Best Film Editing", "Q3451157": "Best Director (comedy)", "Q3886463": "Best Engineering Effects", "Q3886464": "Best Short Subject (comedy)", "Q3886465": "Best Short Subject (color)", "Q393686": "Best Visual Effects", "Q41417": "Best Original Screenplay", "Q4671338": "Best Score (musical)", "Q487136": "Best Makeup and Hairstyling", "Q488645": "Best Sound Editing", "Q488651": "Best Original Score", "Q498690": "Best Dance Direction", "Q501004": "Best Assistant Director", "Q504298": "Best Story", "Q727328": "Academy Honorary Award", "Q830079": "Best Sound", "Q8610": "Scientific and Technical Award", "Q917808": "Best Animated Short Film"};
+const $t = s => { if (!EN || !s) return s; const m = String(s).match(/^(\s*)([^]*?)(\s*)$/); return m[2] in ENG ? m[1] + ENG[m[2]] + m[3] : s; };
+const enOf = x => EN && x.en || {};
+const ti = x => enOf(x).title || x.title, po = x => enOf(x).poster || x.poster, ovw = x => enOf(x).overview || x.overview;
+const gens = x => enOf(x).genres || x.genres || [], ctrs = x => enOf(x).countries || x.countries || [];
+const pn = (p, it) => (enOf(it).names || {})[p.id] || p.name;
 let db = load(), tab = 'want', query = '', results = null, searchTimer;
 // Перенос: досмотренные, но не завершённые сериалы — из «Просмотрено» в «Начал смотреть»
 const moveUnfinished = () => Object.values(db.items).forEach(i => { if (i.type === 'tv' && i.status === 'watched' && i.tvStatus && !/Ended|Canceled/.test(i.tvStatus)) i.status = 'watching'; });
@@ -613,7 +1057,7 @@ function load() {
 // ---------- Хранение ----------
 // Большая память (IndexedDB) — всё целиком. Быстрая (localStorage, около 5 МБ) — только главное: что в каком списке и отметки серий.
 // Раньше всё лежало в быстрой; когда она переполнялась, запись срывалась и добавленное пропадало после перезапуска
-const SLIM = ['id', 'type', 'title', 'year', 'poster', 'status', 'seen', 'addedAt', 'watchedAt', 'touchedAt', 'rating', 'g', 'lang', 'date', 'tvStatus'];
+const SLIM = ['id', 'type', 'title', 'year', 'poster', 'status', 'seen', 'addedAt', 'watchedAt', 'touchedAt', 'rating', 'g', 'lang', 'date', 'tvStatus', 'tl'];
 let idb = null, hydrated = false, discDirty = false, flushT = null, lsOk = true, warned = false;
 const slim = it => { const o = {}; SLIM.forEach(k => { if (it[k] !== undefined) o[k] = it[k]; }); return o; };
 function writeFast() {
@@ -640,16 +1084,22 @@ async function flush() {
     try { if (!idb) idb = await openIdb(); await idbPut(main, d); return true; } catch { idb = null; }
   }
   if (d !== undefined) discDirty = true;
-  if (!lsOk && !warned) { warned = true; ask({ title: 'Не получается сохранить', text: 'Последние изменения могут пропасть после закрытия. Сохрани копию.', ok: 'Сохранить копию' }).then(y => { if (y) exportData(); }); }
+  if (!lsOk && !warned) { warned = true; ask({ title: $t('Не получается сохранить'), text: $t('Последние изменения могут пропасть после закрытия. Сохрани копию.'), ok: $t('Сохранить копию') }).then(y => { if (y) exportData(); }); }
   return false;
 }
 // save('disc') — менялись и подборки (их можно скачать заново, поэтому в быструю память они не идут)
 function save(what) {
-  if (what === 'disc') discDirty = true;
+  if (what === 'disc') { discDirty = true; if (db.disc) db.disc.lang = LANG; }
   if (!hydrated) return;
   db.rev = (db.rev || 0) + 1;
   lsOk = writeFast();
   clearTimeout(flushT); flushT = setTimeout(flush, lsOk ? 300 : 0);
+}
+// Скачанные подборки — свои для каждого языка: показываем нужные, вторые ждут рядом в disc.alt
+function discLang() {
+  const d = db.disc, was = d && (d.lang || 'ru'); if (!d || was === LANG) return;
+  const { alt = {}, ...cur } = d, mine = alt[LANG] || {}; delete alt[LANG]; alt[was] = cur;
+  db.disc = { ...mine, lang: LANG, alt }; discDirty = true;
 }
 // При запуске: собираем данные из обеих памятей. Что в списках — берём оттуда, где запись новее
 async function hydrate() {
@@ -665,6 +1115,7 @@ async function hydrate() {
       }
     }
     if (d) db.disc = d; else if (db.disc) discDirty = true;
+    discLang();
   } catch { idb = null; }
   delete db.blank; db.rev = (db.rev || 0) + 1; hydrated = true;
   // Быструю память ужимаем только после того, как полная копия точно записана
@@ -681,7 +1132,7 @@ const poster = (p, size = 'w342') => p ? IMG + size + p : '';
 // ---------- TMDB ----------
 async function api(path, params = {}) {
   if (!db.key) throw new Error('nokey');
-  const q = new URLSearchParams({ language: 'ru-RU', ...params });
+  const q = new URLSearchParams({ language: EN ? 'en-US' : 'ru-RU', ...params });
   const opt = {};
   if (db.key.length > 40) opt.headers = { Authorization: 'Bearer ' + db.key }; else q.set('api_key', db.key);
   const r = await fetch(TMDB + path + '?' + q, opt);
@@ -692,6 +1143,7 @@ async function api(path, params = {}) {
 function fromApi(x, type) {
   type = type || x.media_type;
   const it = { id: x.id, type, title: x.title || x.name || x.original_title || x.original_name, year: year(x.release_date || x.first_air_date), poster: x.poster_path || '', overview: x.overview || '', g: x.genre_ids || [], lang: x.original_language || '', date: x.release_date || x.first_air_date || '' };
+  if (EN) it.tl = 'en'; // название пришло английским: русское возьмём вместе с подробностями
   pool[uid(type, it.id)] = pool[uid(type, it.id)] || it;
   return it;
 }
@@ -702,8 +1154,9 @@ const BRANDS = /^(Netflix|Amazon|Apple|HBO|Max\b|Hulu|Disney|Paramount|Peacock|A
 async function loadDetails(it) {
   // У сериалов aggregate_credits — состав за все сезоны, а не только за последний
   const cr = it.type === 'tv' ? 'aggregate_credits' : 'credits';
-  const d = await api('/' + it.type + '/' + it.id, { append_to_response: cr + ',videos' + (it.type === 'movie' ? ',release_dates' : ''), include_video_language: 'ru' });
+  const d = await api('/' + it.type + '/' + it.id, { language: 'ru-RU', append_to_response: cr + ',videos' + (it.type === 'movie' ? ',release_dates' : ''), include_video_language: 'ru' });
   const credits = d[cr] || {};
+  if (it.tl) { it.en = { title: it.title, overview: it.overview, poster: it.poster, ...it.en }; it.title = d.title || d.name || it.title; it.overview = ''; delete it.tl; }
   // Русский трейлер с YouTube: сначала трейлер, потом тизер, потом любое видео
   const vids = ((d.videos || {}).results || []).filter(v => v.site === 'YouTube' && v.iso_639_1 === 'ru');
   const tr = vids.find(v => v.type === 'Trailer') || vids.find(v => v.type === 'Teaser') || vids[0];
@@ -762,12 +1215,65 @@ async function loadDetails(it) {
   // Отмечен «Просмотрено» в подборе, когда сезонов ещё не было: отмечаем все вышедшие серии
   if (it.markLate) { delete it.markLate; it.seen = {}; airedSeasons(it).forEach(s => it.seen[s.n] = Array.from({ length: airedCount(it, s) }, (_, i) => i + 1)); afterEpisodes(it); }
   it.details = Date.now(); it.dv = DV;
+  if (needEn(it) && (EN || db.items[uid(it.type, it.id)])) await loadEn(it).catch(() => {});
+}
+// ---------- Английские данные ----------
+// Качаем, только если английский хоть раз включали (db.wantEn), — дальше оба языка работают без интернета
+const EV = 1, needEn = it => (EN || db.wantEn) && (it.en || {}).v !== EV;
+const enSeasons = it => it.type === 'tv' ? Object.keys(it.eps || {}).filter(n => (it.eps[n] || []).length && !((it.en || {}).eps || {})[n]) : [];
+async function loadEn(it) {
+  const cr = it.type === 'tv' ? 'aggregate_credits' : 'credits';
+  const d = await api('/' + it.type + '/' + it.id, { language: 'en-US', append_to_response: cr + ',videos', include_video_language: 'en' });
+  const c = d[cr] || {}, ids = new Set([...(it.cast || []), ...(it.crew || [])].map(p => p.id)), names = {};
+  for (const p of [...(c.cast || []), ...(c.crew || []), ...(d.created_by || [])]) if (ids.has(p.id)) names[p.id] = p.name;
+  const vids = ((d.videos || {}).results || []).filter(v => v.site === 'YouTube' && v.iso_639_1 === 'en');
+  const vd = vids.find(v => v.type === 'Trailer') || vids.find(v => v.type === 'Teaser') || vids[0];
+  const cn = [...new Set((d.production_countries || []).map(x => x.iso_3166_1).concat(d.origin_country || []))].slice(0, 3);
+  it.en = { ...it.en, v: EV, title: d.title || d.name || '', overview: d.overview || '', poster: d.poster_path || '', yt: vd ? vd.key : '', names,
+    genres: (d.genres || []).map(g => g.name), countries: cn.map(x => ({ US: 'USA', GB: 'UK' })[x] || (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(x); } catch { return x; } })()) };
+}
+async function loadEnEps(it, n) {
+  const d = await api('/tv/' + it.id + '/season/' + n, { language: 'en-US' }), m = {};
+  (d.episodes || []).forEach(e => m[e.episode_number] = e.name || '');
+  it.en = it.en || {}; (it.en.eps = it.en.eps || {})[n] = m;
+}
+// Спрятанные хранят только название и постер
+async function loadHid(x) {
+  const g = l => api('/' + x.type + '/' + x.id, { language: l });
+  if (x.tl) { const d = await g('ru-RU'); x.title = d.title || d.name || x.title; x.poster = d.poster_path || x.poster; delete x.tl; }
+  const d = await g('en-US'); x.en = { v: EV, title: d.title || d.name || '', poster: d.poster_path || '' };
+}
+// Докачка: сначала свои списки, потом названия серий. Прервалась — продолжит с того же места при следующем запуске
+let enBusy = false;
+const enLeft = () => Object.values(db.items).filter(i => !i.en || i.en.v !== EV).length;
+const enLine = () => { const n = Object.keys(db.items).length, k = enLeft(); return !k ? $t('Готов, работает и без интернета') : navigator.onLine && db.key ? `${$t('Загружаю английские названия:')} ${n - k} ${$t('из')} ${n}` : $t('Названия докачаются, когда будет интернет'); };
+async function syncEn() {
+  if (enBusy || !(EN || db.wantEn) || !navigator.onLine || !hydrated || !db.key) return;
+  enBusy = true;
+  const ord = { want: 0, watching: 0, watched: 1 }, mine = Object.values(db.items).sort((a, b) => (ord[a.status] ?? 2) - (ord[b.status] ?? 2));
+  const jobs = [...mine.filter(i => (i.en || {}).v !== EV).map(i => async () => { await loadEn(i); }),
+    ...Object.values(db.hiddenItems || {}).filter(x => (x.en || {}).v !== EV).map(x => () => loadHid(x)),
+    ...mine.filter(i => i.type === 'tv').map(i => async () => { for (const n of enSeasons(i)) await loadEnEps(i, n); }),
+    ...mine.map(i => () => cachePoster((i.en || {}).poster))];
+  let at = 0, done = 0, bad = 0, dirty = false;
+  const step = () => { if (dirty) save(); dirty = false; const el = $('#enst'); if (el) el.textContent = enLine(); if (EN && !stack.length && (tab === 'want' || tab === 'watched')) refreshMain(); };
+  // По четыре запроса сразу; много сбоев подряд — связь пропала, остальное в следующий раз
+  await Promise.all([0, 1, 2, 3].map(async () => { while (at < jobs.length && bad < 12 && navigator.onLine) { const k = at++; try { await jobs[k](); bad = 0; if (k < jobs.length - mine.length) dirty = true; } catch { bad++; } if (++done % 20 === 0 && dirty) step(); } }));
+  enBusy = false; step();
+}
+async function setLang(l) {
+  if (l === LANG) return;
+  if (l === 'en') db.wantEn = true;
+  save(); if (!await flush() && !lsOk) return;
+  try { localStorage.setItem('kino-lang', l); } catch { return; }
+  location.reload();
 }
 
 async function loadEps(it, n) {
-  const d = await api('/tv/' + it.id + '/season/' + n);
+  const d = await api('/tv/' + it.id + '/season/' + n, { language: 'ru-RU' });
   (it.eps = it.eps || {})[n] = (d.episodes || []).map(e => ({ e: e.episode_number, d: e.air_date || '', t: e.name || '', m: e.runtime || 0 }));
   const s = (it.seasons || []).find(x => x.n === n); if (s && it.eps[n].length > s.count) s.count = it.eps[n].length;
+  if (EN || (db.wantEn && db.items[uid(it.type, it.id)])) await loadEnEps(it, n).catch(() => {});
 }
 
 // ---------- Обложки в памяти телефона ----------
@@ -782,7 +1288,7 @@ async function cachePoster(p) {
     if (r.ok) await c.put(url, r);
   } catch {}
 }
-async function dropPoster(p) { if (p && 'caches' in window) try { (await caches.open('kino-posters')).delete(poster(p)); } catch {} }
+async function dropPoster(it) { if ('caches' in window) for (const p of [it.poster, (it.en || {}).poster]) if (p) try { (await caches.open('kino-posters')).delete(poster(p)); } catch {} }
 async function syncAll() {
   if (!navigator.onLine || !hydrated) return;
   for (const it of Object.values(db.items)) await cachePoster(it.poster);
@@ -813,14 +1319,14 @@ function nextEp(it) {
   return null;
 }
 // Статус сериала: цвет точки и строка «когда дальше»
-const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const MONTHS1 = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+const MONTHS = [$t('января'), $t('февраля'), $t('марта'), $t('апреля'), $t('мая'), $t('июня'), $t('июля'), $t('августа'), $t('сентября'), $t('октября'), $t('ноября'), $t('декабря')];
+const MONTHS1 = [$t('январь'), $t('февраль'), $t('март'), $t('апрель'), $t('май'), $t('июнь'), $t('июль'), $t('август'), $t('сентябрь'), $t('октябрь'), $t('ноябрь'), $t('декабрь')];
 function fmtDate(d, short) {
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number), thisYear = y === new Date().getFullYear();
   return short ? MONTHS1[m - 1] + ' ' + y : day + ' ' + MONTHS[m - 1] + (thisYear ? '' : ' ' + y);
 }
-const MSH = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const MSH = [$t('янв'), $t('фев'), $t('мар'), $t('апр'), $t('мая'), $t('июн'), $t('июл'), $t('авг'), $t('сен'), $t('окт'), $t('ноя'), $t('дек')];
 function fmtShort(d) { const [y, m, day] = d.split('-').map(Number); return day + ' ' + MSH[m - 1] + (y === new Date().getFullYear() ? '' : ' ' + y); }
 // Список серий сезона с датами. Пока расписание не загружено — сетка номеров, как раньше
 const epsLoading = new Set();
@@ -833,38 +1339,38 @@ function epsHtml(it, s, seen) {
   const eps = (it.eps || {})[s.n];
   if (!eps) {
     if (openSeason === s.n && navigator.onLine && db.key) fetchEps(it, s.n);
-    if (!aired(s)) return `<p class="hint">${navigator.onLine && db.key ? 'Загружаю серии…' : 'Список серий появится при интернете.'}</p>`;
+    if (!aired(s)) return `<p class="hint">${navigator.onLine && db.key ? $t('Загружаю серии…') : $t('Список серий появится при интернете.')}</p>`;
     return `<div class="epgrid">${Array.from({ length: s.count }, (_, i) => `<button data-ep="${s.n}:${i + 1}" class="${seen.includes(i + 1) ? 'on' : ''}">${i + 1}</button>`).join('')}</div>`;
   }
-  if (!eps.length) return `<p class="hint">Серии ещё не объявлены.</p>`;
+  if (!eps.length) return `<p class="hint">${$t('Серии ещё не объявлены.')}</p>`;
   return `<div class="eplist">${eps.map(x => {
-    const ok = x.d && x.d <= today(), on = seen.includes(x.e), name = /^(эпизод|серия|episode)\s*\d+$/i.test(x.t) ? '' : x.t;
-    return `<button class="ep${on ? ' on' : ''}${ok ? '' : ' future'}" ${ok ? `data-ep="${s.n}:${x.e}"` : 'disabled'}><i class="chk"></i><span class="en"><b>${x.e}</b>${name ? esc(name) : ''}</span><span class="ed">${x.d ? fmtShort(x.d) : 'дата ?'}</span></button>`;
+    const ok = x.d && x.d <= today(), on = seen.includes(x.e), ent = ((enOf(it).eps || {})[s.n] || {})[x.e], name = /^(эпизод|серия|episode)\s*\d+$/i.test(ent || x.t) ? '' : ent || x.t;
+    return `<button class="ep${on ? ' on' : ''}${ok ? '' : ' future'}" ${ok ? `data-ep="${s.n}:${x.e}"` : 'disabled'}><i class="chk"></i><span class="en"><b>${x.e}</b>${name ? esc(name) : ''}</span><span class="ed">${x.d ? fmtShort(x.d) : $t('дата ?')}</span></button>`;
   }).join('')}</div>`;
 }
 function tvState(it) {
   if (it.type !== 'tv' || !it.dv) return null;
   const n = airedSeasons(it).length, first = it.year, lastY = (it.lastAir || '').slice(0, 4);
-  const span = n + ' ' + plural(n, 'сезон', 'сезона', 'сезонов') + (first ? ', ' + first + (lastY && lastY !== first ? '–' + lastY : '') : '');
-  if (it.tvStatus === 'Ended') return { c: 'end', t: 'Завершён · ' + span };
-  if (it.tvStatus === 'Canceled') return { c: 'end', t: 'Закрыт · ' + span };
+  const span = n + ' ' + plural(n, $t('сезон'), $t('сезона'), $t('сезонов')) + (first ? ', ' + first + (lastY && lastY !== first ? '–' + lastY : '') : '');
+  if (it.tvStatus === 'Ended') return { c: 'end', t: $t('Завершён · ') + span };
+  if (it.tvStatus === 'Canceled') return { c: 'end', t: $t('Закрыт · ') + span };
   const nx = it.next;
-  if (nx && nx.e > 1 && nx.date <= addDays(14)) return { c: 'live', t: 'Выходит · серия ' + nx.e + ' — ' + fmtDate(nx.date) };
+  if (nx && nx.e > 1 && nx.date <= addDays(14)) return { c: 'live', t: $t('Выходит · серия ') + nx.e + ' — ' + fmtDate(nx.date) };
   const up = (it.seasons || []).find(s => !aired(s));
-  if (nx && nx.e === 1) return { c: 'wait', t: 'Сезон ' + nx.s + ' · ' + fmtDate(nx.date) };
-  if (nx) return { c: 'live', t: 'Выходит · серия ' + nx.e + ' — ' + fmtDate(nx.date) };
-  if (up) return { c: 'wait', t: 'Сезон ' + up.n + ' · ' + (up.date ? fmtDate(up.date, true) : 'дата не объявлена') };
-  if (/Production|Planned/.test(it.tvStatus)) return { c: 'wait', t: 'Сезон ' + (n + 1) + ' в работе · дата не объявлена' };
-  return { c: 'wait', t: 'Ждём сезон ' + (n + 1) + ' · дата не объявлена' };
+  if (nx && nx.e === 1) return { c: 'wait', t: $t('Сезон ') + nx.s + ' · ' + fmtDate(nx.date) };
+  if (nx) return { c: 'live', t: $t('Выходит · серия ') + nx.e + ' — ' + fmtDate(nx.date) };
+  if (up) return { c: 'wait', t: $t('Сезон ') + up.n + ' · ' + (up.date ? fmtDate(up.date, true) : $t('дата не объявлена')) };
+  if (/Production|Planned/.test(it.tvStatus)) return { c: 'wait', t: $t('Сезон ') + (n + 1) + $t(' в работе · дата не объявлена') };
+  return { c: 'wait', t: $t('Ждём сезон ') + (n + 1) + $t(' · дата не объявлена') };
 }
 const addDays = k => new Date(Date.now() + k * 864e5).toISOString().slice(0, 10);
 // Фильм уже в кино, но в сети ещё нет. Смотрим только последние 8 месяцев: у старых фильмов даты выхода в сети часто не заполнены
 const noHQ = it => it.type === 'movie' && it.release && it.release <= today() && it.release >= addDays(-240) && !(it.digital && it.digital <= today());
 function movieState(it) {
   if (it.type !== 'movie' || !it.dv) return null;
-  if (it.release && it.release > today()) return { c: 'wait', t: 'В кино с ' + fmtDate(it.release) + (it.releaseIn ? ' · ' + it.releaseIn : '') };
-  if (!it.release && /Planned|Production|Rumored/.test(it.mstatus)) return { c: 'wait', t: 'Дата выхода не объявлена' };
-  if (noHQ(it)) return { c: 'wait', t: it.digital > today() ? 'В хорошем качестве с ' + fmtDate(it.digital) : 'В кино · в хорошем качестве ещё нет' };
+  if (it.release && it.release > today()) return { c: 'wait', t: $t('В кино с ') + fmtDate(it.release) + (it.releaseIn ? ' · ' + $t(it.releaseIn) : '') };
+  if (!it.release && /Planned|Production|Rumored/.test(it.mstatus)) return { c: 'wait', t: $t('Дата выхода не объявлена') };
+  if (noHQ(it)) return { c: 'wait', t: it.digital > today() ? $t('В хорошем качестве с ') + fmtDate(it.digital) : $t('В кино · в хорошем качестве ещё нет') };
   return null;
 }
 const dot = st => st ? `<i class="dot ${st.c}"></i>` : '';
@@ -881,14 +1387,18 @@ function afterEpisodes(it) {
 
 // ---------- Экраны ----------
 // У «Посмотрю» и «Просмотрено» заголовка нет — по просьбе Андрея
-const names = { want: '', watched: '', lists: 'Подборки', search: '' };
+if (EN) {
+  document.documentElement.lang = 'en'; document.documentElement.style.setProperty('--ws', "'✓ Whole season'");
+  document.querySelectorAll('nav button').forEach(b => { const n = b.lastChild; if (n && n.nodeType === 3) n.data = $t(n.data); if (b.ariaLabel) b.ariaLabel = $t(b.ariaLabel); }); $('#gear').ariaLabel = 'Settings';
+}
+const names = { want: '', watched: '', lists: $t('Подборки'), search: '' };
 function setTab(t) {
   if (t === 'lists' && tab !== 'lists') { fyMix = {}; colMix = {}; for (const k in fyMore) delete fyMore[k]; }
   tab = t; document.body.dataset.tab = t; $('#title').textContent = names[t];
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   render(); scrollTo(0, 0);
 }
-const statusName = s => s === 'want' ? 'В «Посмотрю»' : s === 'watched' ? 'Просмотрено' : 'Смотрю';
+const statusName = s => s === 'want' ? $t('В «Посмотрю»') : s === 'watched' ? $t('Просмотрено') : $t('Смотрю');
 // ---------- Зажатие на постере: «Посмотрю» / «Просмотрено» без захода в карточку ----------
 let lpT = null, lpXY = null, lpFired = 0;
 document.addEventListener('touchstart', e => {
@@ -904,9 +1414,9 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('.tile')) e
 function quickPeek(b) {
   const id = b.dataset.open, base = db.items[id] || pool[id]; if (!base) return;
   if (navigator.vibrate) navigator.vibrate(10);
-  const p = poster(base.poster, 'w500'), q = document.createElement('div'); q.id = 'qp';
+  const p = poster(po(base), 'w500'), q = document.createElement('div'); q.id = 'qp';
   const draw = () => { const it = db.items[id], st = it && it.status;
-    q.innerHTML = `<div class="qimg">${p ? `<img src="${p}" alt="">` : ''}</div><div class="qt">${esc(base.title)}${base.year ? ' · ' + base.year : ''}</div><div class="qb"><button data-q="want" class="${st === 'want' || st === 'watching' ? 'on' : ''}">Посмотрю</button><button data-q="watched" class="${st === 'watched' ? 'on' : ''}">Просмотрено</button></div>`; };
+    q.innerHTML = `<div class="qimg">${p ? `<img src="${p}" alt="">` : ''}</div><div class="qt">${esc(ti(base))}${base.year ? ' · ' + base.year : ''}</div><div class="qb"><button data-q="want" class="${st === 'want' || st === 'watching' ? 'on' : ''}">${$t('Посмотрю')}</button><button data-q="watched" class="${st === 'watched' ? 'on' : ''}">${$t('Просмотрено')}</button></div>`; };
   draw(); document.body.appendChild(q); requestAnimationFrame(() => q.classList.add('on'));
   let changed = false;
   const close = () => { q.classList.remove('on'); setTimeout(() => q.remove(), 180);
@@ -918,12 +1428,12 @@ function quickPeek(b) {
   q.addEventListener('click', e => {
     const t = e.target.closest('[data-q]'); if (!t) return close();
     const st = t.dataset.q, own = db.items[id], active = own && (own.status === st || (st === 'want' && own.status === 'watching'));
-    if (active) { dropPoster(own.poster); delete db.items[id]; (db.folders || []).forEach(f => { const i = f.items.indexOf(id); if (i >= 0) f.items.splice(i, 1); }); save(); toast('Убрано из списков'); }
+    if (active) { dropPoster(own); delete db.items[id]; (db.folders || []).forEach(f => { const i = f.items.indexOf(id); if (i >= 0) f.items.splice(i, 1); }); save(); toast($t('Убрано из списков')); }
     else {
       const it = own || { ...base }; it.status = st;
       if (st === 'watched') { it.watchedAt = Date.now(); if (it.type === 'tv' && it.seasons) { it.seen = {}; airedSeasons(it).forEach(s => it.seen[s.n] = Array.from({ length: airedCount(it, s) }, (_, i) => i + 1)); } }
       if (st === 'want' && it.type === 'tv') it.seen = {};
-      keep(it); toast(st === 'want' ? 'Добавлено в «Посмотрю»' : 'Отмечено как просмотренное');
+      keep(it); toast(st === 'want' ? $t('Добавлено в «Посмотрю»') : $t('Отмечено как просмотренное'));
       // Жанры, сезоны и прочее — догружаем тихо, как при открытии карточки
       if (!it.details && navigator.onLine && db.key) loadDetails(it).then(save).catch(() => {});
     }
@@ -931,30 +1441,30 @@ function quickPeek(b) {
   });
 }
 function tile(it, sub) {
-  const own = db.items[uid(it.type, it.id)], x = own || it, p = poster(x.poster);
-  return `<button class="tile" data-open="${uid(x.type, x.id)}"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}${own ? dot(tvState(own)) : ''}</div><div class="t">${esc(x.title)}</div><div class="s">${typeof sub === 'string' ? sub : own && tab !== 'want' && tab !== 'watched' ? `<span class="mark">${statusName(own.status)}</span>` : (x.year || '') + (x.type === 'tv' && tab !== 'want' && tab !== 'watched' ? ' · сериал' : '')}</div></button>`;
+  const own = db.items[uid(it.type, it.id)], x = own || it, p = poster(po(x));
+  return `<button class="tile" data-open="${uid(x.type, x.id)}"><div class="poster">${esc(ti(x))}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}${own ? dot(tvState(own)) : ''}</div><div class="t">${esc(ti(x))}</div><div class="s">${typeof sub === 'string' ? sub : own && tab !== 'want' && tab !== 'watched' ? `<span class="mark">${statusName(own.status)}</span>` : (x.year || '') + (x.type === 'tv' && tab !== 'want' && tab !== 'watched' ? $t(' · сериал') : '')}</div></button>`;
 }
 // «Начал смотреть» — такие же карточки, «+1» на постере; под названием — следующая серия
-const watchTile = it => { const n = nextEp(it), h = tile(it, n ? `Дальше: С${n.s} · Э${n.e}` : 'Ждём новый сезон'); return n ? h.replace('</div><div class="t">', `<span class="tplus" role="button" data-next="${it.id}">+1</span></div><div class="t">`) : h; };
+const watchTile = it => { const n = nextEp(it), h = tile(it, n ? `${$t('Дальше: С')}${n.s} ${$t('· Э')}${n.e}` : $t('Ждём новый сезон')); return n ? h.replace('</div><div class="t">', `<span class="tplus" role="button" data-next="${it.id}">+1</span></div><div class="t">`) : h; };
 function segBar() {
   const s = seg[tab];
-  return `<div class="seg"><button data-seg="movie" class="${s === 'movie' ? 'on' : ''}">Фильмы</button><button data-seg="tv" class="${s === 'tv' ? 'on' : ''}">Сериалы</button></div>`;
+  return `<div class="seg"><button data-seg="movie" class="${s === 'movie' ? 'on' : ''}">${$t('Фильмы')}</button><button data-seg="tv" class="${s === 'tv' ? 'on' : ''}">${$t('Сериалы')}</button></div>`;
 }
 // Фильтр сериалов в «Посмотрю»: идёт / закончен (закрытый = закончен); повторное нажатие снимает фильтр
 let airF = 'all';
 try { airF = localStorage.getItem('kino-air') || 'all'; } catch {}
 function airBar() {
   if (db.hideAir) return '';
-  return `<div class="airbar">${[['live', 'Идёт'], ['end', 'Закончен']].map(([k, t]) => `<button data-air="${k}" class="${airF === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  return `<div class="airbar">${[['live', $t('Идёт')], ['end', $t('Закончен')]].map(([k, t]) => `<button data-air="${k}" class="${airF === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 }
 function showRow(it) {
-  const n = nextEp(it), t = total(it), s = seenCount(it), p = poster(it.poster, 'w185');
-  return `<div class="row"><button class="poster" data-open="${uid('tv', it.id)}">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}</button><button class="info" data-open="${uid('tv', it.id)}"><div class="t">${esc(it.title)}</div><div class="s">${n ? `Дальше: сезон ${n.s}, серия ${n.e}` : 'Досмотрен'} · ${s} из ${t}</div><div class="bar"><i style="width:${t ? s / t * 100 : 0}%"></i></div></button>${n ? `<button class="plus" data-next="${it.id}">+1</button>` : ''}</div>`;
+  const n = nextEp(it), t = total(it), s = seenCount(it), p = poster(po(it), 'w185');
+  return `<div class="row"><button class="poster" data-open="${uid('tv', it.id)}">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}</button><button class="info" data-open="${uid('tv', it.id)}"><div class="t">${esc(ti(it))}</div><div class="s">${n ? `${$t('Дальше: сезон')} ${n.s}${$t(', серия')} ${n.e}` : $t('Досмотрен')} · ${s} ${$t('из')} ${t}</div><div class="bar"><i style="width:${t ? s / t * 100 : 0}%"></i></div></button>${n ? `<button class="plus" data-next="${it.id}">+1</button>` : ''}</div>`;
 }
 function render() {
   const m = $('#main');
   if (tab === 'want') {
-    const type = seg.want, word = type === 'movie' ? 'фильмы' : 'сериалы', f = curFolder();
+    const type = seg.want, word = type === 'movie' ? $t('фильмы') : $t('сериалы'), f = curFolder();
     const here = shownIn(selNow());
     const list = here.filter(i => i.status === 'want').sort((a, b) => b.addedAt - a.addedAt);
     const watching = type === 'tv' ? here.filter(i => i.status === 'watching').sort((a, b) => (b.touchedAt || 0) - (a.touchedAt || 0)) : [];
@@ -965,7 +1475,7 @@ function render() {
       if (wait.length) {
         // Как у сериалов: каждый раздел в своей рамке; «Ещё нет в сети» — с красным оттенком
         const bx = (cls, t, l) => `<section class="lsec${cls}">${t ? `<div class="lhd"><i></i>${t}</div>` : ''}<div class="grid">${l.map(i => tile(i)).join('')}</div></section>`;
-        h += (can.length ? bx(' flat', '', can) : '') + bx(' no', 'Ещё нет в сети', wait);
+        h += (can.length ? bx(' flat', '', can) : '') + bx(' no', $t('Ещё нет в сети'), wait);
         m.innerHTML = h; return;
       }
     }
@@ -973,20 +1483,20 @@ function render() {
     // Оба раздела есть — каждый в своей рамке с заголовком; «Начал смотреть» — с зелёным оттенком
     const box = (cls, t, l, f) => `<section class="lsec${cls}">${t ? `<div class="lhd"><i></i>${t}</div>` : ''}<div class="grid">${l.map(f).join('')}</div></section>`;
     // Порядок разделов меняется в настройках (db.watchingFirst)
-    if (list.length && watching.length) { const a = box(' flat', '', list, i => tile(i)), b = box(' go', 'Начал смотреть', watching, watchTile); h += db.watchingFirst ? b + a : a + b; }
-    else if (list.length) h += `<p class="count">${list.length} в списке</p><div class="grid">${list.map(i => tile(i)).join('')}</div>`;
-    else if (!watching.length) h += `<div class="empty">Здесь будут ${word}, которые хочешь посмотреть.<br>Найди их в «Поиске» или «Подборках».</div>`;
-    else if (watching.length) h += box(' go', 'Начал смотреть', watching, watchTile);
+    if (list.length && watching.length) { const a = box(' flat', '', list, i => tile(i)), b = box(' go', $t('Начал смотреть'), watching, watchTile); h += db.watchingFirst ? b + a : a + b; }
+    else if (list.length) h += `<p class="count">${list.length} ${$t('в списке')}</p><div class="grid">${list.map(i => tile(i)).join('')}</div>`;
+    else if (!watching.length) h += `<div class="empty">${$t('Здесь будут')} ${word}${$t(', которые хочешь посмотреть.')}<br>${$t('Найди их в «Поиске» или «Подборках».')}</div>`;
+    else if (watching.length) h += box(' go', $t('Начал смотреть'), watching, watchTile);
     m.innerHTML = h;
   } else if (tab === 'watched') {
     const type = seg.watched, f = curFolder();
     const list = shownIn(selNow()).sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
     if (f && !list.length) { m.innerHTML = segBar() + folderBar() + emptyFolder(f); return; }
-    m.innerHTML = segBar() + folderBar() + (list.length ? `<p class="count">${list.length} просмотрено</p><div class="grid">${list.map(tile).join('')}</div>` : `<div class="empty">Пока пусто. Отметь ${type === 'movie' ? 'фильм' : 'сериал'} «Просмотрено» — он появится здесь.</div>`);
+    m.innerHTML = segBar() + folderBar() + (list.length ? `<p class="count">${list.length} ${$t('просмотрено')}</p><div class="grid">${list.map(tile).join('')}</div>` : `<div class="empty">${$t('Пока пусто. Отметь')} ${type === 'movie' ? $t('фильм') : $t('сериал')} ${$t('«Просмотрено» — он появится здесь.')}</div>`);
   } else if (tab === 'lists') {
     renderShelves();
   } else {
-    m.innerHTML = `<div class="sbox"><svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg><input class="search" id="q" type="search" placeholder="Фильм или сериал" value="${esc(query)}" autocomplete="off"><button class="clr${query ? ' on' : ''}" id="clr" aria-label="Стереть"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div><div id="res"></div>`;
+    m.innerHTML = `<div class="sbox"><svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="m16.2 16.2 4.6 4.6"/></svg><input class="search" id="q" type="search" placeholder="${$t('Фильм или сериал')}" value="${esc(query)}" autocomplete="off"><button class="clr${query ? ' on' : ''}" id="clr" aria-label="${$t('Стереть')}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></div><div id="res"></div>`;
     $('#q').addEventListener('input', e => { query = e.target.value; $('#clr').classList.toggle('on', !!query); clearTimeout(searchTimer); if (!query.trim()) return doSearch(); if (deckOn()) { results = null; renderResults(); } searchTimer = setTimeout(doSearch, 350); });
     // Крестик стирает текст; клавиатура остаётся открытой для нового запроса
     $('#clr').addEventListener('pointerdown', e => e.preventDefault());
@@ -1004,7 +1514,7 @@ function shownIn(sel) {
     && !hiddenMine(i) && (!f || f.items.includes(uid(i.type, i.id))) && !(sel === 'none' && inAnyFolder(i)) && air(i));
 }
 const selNow = () => noFolder() ? 'none' : (curFolder() || {}).id || null;
-const emptyFolder = f => `<div class="empty">В подборке «${esc(f.name)}» пока пусто.<button class="fillb" data-fill>Добавить ${seg[tab] === 'movie' ? 'фильмы' : 'сериалы'}</button></div>`;
+const emptyFolder = f => `<div class="empty">${$t('В подборке «')}${esc(f.name)}${$t('» пока пусто.')}<button class="fillb" data-fill>${$t('Добавить')} ${seg[tab] === 'movie' ? $t('фильмы') : $t('сериалы')}</button></div>`;
 // Свои подборки: общий список, показываются в «Посмотрю» и «Просмотрено»
 const folderSel = { want: null, watched: null };
 // «Без подборок» — всё, что не лежит ни в одной своей подборке
@@ -1019,7 +1529,7 @@ function cassette(attr, id, name, own, on, n, tick) {
   let k = 7; for (const c of id) k = (k * 31 + c.charCodeAt(0)) % 9973;
   const a = own ? own.items.map(x => db.items[x]).find(x => x && x.poster) : null;
   const st = own ? `height:${80 + k % 5 * 3}px;width:${39 + k % 4 * 2}px;transform:rotate(${[0, -2.2, 0, 1.8, 0, 2.6, -1.4][k % 7]}deg);--h:${k * 47 % 360}` : `height:${id ? 82 : 90}px`;
-  return `<button ${attr} class="vhs${own ? '' : ' met'}${on ? ' on' : ''}" style="${on ? st.replace(/width:\d+px;/, '') : st}" aria-label="${esc(name)}, ${n}${tick ? on ? ', фильм здесь' : ', фильма здесь нет' : ''}">${a ? `<img src="${poster(a.poster)}" alt="" onerror="this.remove()">` : ''}<span style="font-size:${size}px">${esc(name)}</span>${tick && on ? `<i class="tick">${ckSvg}</i>` : ''}<em>${n}</em></button>`;
+  return `<button ${attr} class="vhs${own ? '' : ' met'}${on ? ' on' : ''}" style="${on ? st.replace(/width:\d+px;/, '') : st}" aria-label="${esc(name)}, ${n}${tick ? on ? $t(', фильм здесь') : $t(', фильма здесь нет') : ''}">${a ? `<img src="${poster(po(a))}" alt="" onerror="this.remove()">` : ''}<span style="font-size:${size}px">${esc(name)}</span>${tick && on ? `<i class="tick">${ckSvg}</i>` : ''}<em>${n}</em></button>`;
 }
 // Полка в карточке: нажал на кассету — фильм в подборке, ещё раз — убран
 function itemShelf(it) {
@@ -1027,9 +1537,9 @@ function itemShelf(it) {
   // Свёрнута стрелкой — тонкая строка с названиями подборок, где лежит фильм; действует на все карточки
   if (db.foldShelf) {
     const l = (db.folders || []).filter(f => f.items.includes(id)).map(f => f.name);
-    return `<button class="foldrow" data-foldshelf aria-expanded="false" aria-label="Показать полку с подборками">${setIc('shelf')}<span>${l.length ? esc(l.join(', ')) : 'Подборки'}</span>${foldSvg}</button>`;
+    return `<button class="foldrow" data-foldshelf aria-expanded="false" aria-label="${$t('Показать полку с подборками')}">${setIc('shelf')}<span>${l.length ? esc(l.join(', ')) : EN ? 'My lists' : 'Подборки'}</span>${foldSvg}</button>`;
   }
-  return `<div class="vshelf mine"><div class="folders">${(db.folders || []).map(f => cassette(`data-tofolder="${f.id}"`, f.id, f.name, f, f.items.includes(id), f.items.filter(x => db.items[x]).length, 1)).join('')}<button data-tofolder="new" class="vhs blank" aria-label="Новая подборка"><span>новая</span><em>＋</em></button></div><button class="foldb" data-foldshelf aria-expanded="true" aria-label="Убрать полку">${foldSvg}</button></div>`;
+  return `<div class="vshelf mine"><div class="folders">${(db.folders || []).map(f => cassette(`data-tofolder="${f.id}"`, f.id, f.name, f, f.items.includes(id), f.items.filter(x => db.items[x]).length, 1)).join('')}<button data-tofolder="new" class="vhs blank" aria-label="${$t('Новая подборка')}"><span>${$t('новая')}</span><em>＋</em></button></div><button class="foldb" data-foldshelf aria-expanded="true" aria-label="${$t('Убрать полку')}">${foldSvg}</button></div>`;
 }
 const foldSvg = '<svg class="fsv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.500 6 6 6-6"/></svg>';
 function folderBar() {
@@ -1037,9 +1547,9 @@ function folderBar() {
   const fs = db.folders || [], sel = folderSel[tab];
   const cas = (id, name, own) => {
     const on = (sel || '') === id;
-    return cassette(`data-folder="${id}"`, id, name, own, on, shownIn(id || null).length) + (on && own ? `<button data-folder="edit" class="vpen" aria-label="Изменить подборку">${penSvg}</button>` : '');
+    return cassette(`data-folder="${id}"`, id, name, own, on, shownIn(id || null).length) + (on && own ? `<button data-folder="edit" class="vpen" aria-label="${$t('Изменить подборку')}">${penSvg}</button>` : '');
   };
-  return `<div class="vshelf"><div class="folders">${cas('', 'Все')}${fs.length ? cas('none', 'Без подборок') : ''}${fs.map(f => cas(f.id, f.name, f)).join('')}<button data-folder="new" class="vhs blank" aria-label="Новая подборка"><span>новая</span><em>＋</em></button></div><button data-spin class="pult" aria-label="Выбрать случайно"><i class="led"></i><i class="go">${diceSvg}</i><i class="k"><i></i><i></i><i></i><i></i></i></button></div>`;
+  return `<div class="vshelf"><div class="folders">${cas('', $t('Все'))}${fs.length ? cas('none', $t('Без подборок')) : ''}${fs.map(f => cas(f.id, f.name, f)).join('')}<button data-folder="new" class="vhs blank" aria-label="${$t('Новая подборка')}"><span>${$t('новая')}</span><em>＋</em></button></div><button data-spin class="pult" aria-label="${$t('Выбрать случайно')}"><i class="led"></i><i class="go">${diceSvg}</i><i class="k"><i></i><i></i><i></i><i></i></i></button></div>`;
 }
 const penSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>`;
 const diceSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c1.600 0 2.800-1 3.800-2.400M13.700 9.400C14.700 8 15.900 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg>`;
@@ -1049,15 +1559,15 @@ let lastPick = '';
 // Только то, что можно включить сейчас: без «Ещё нет в сети» и сериалов, где ждём новый сезон
 const pickPool = () => shownIn(selNow()).filter(i => tab !== 'want' || (i.type === 'movie' ? !notYet(i) : i.status === 'want' || nextEp(i)));
 function openPick() {
-  const what = seg[tab] === 'movie' ? 'фильмов' : 'сериалов';
-  if (!pickPool().length) return toast(shownIn(selNow()).length ? 'Здесь пока нечего включить' : `Здесь нет ${what}`);
+  const what = seg[tab] === 'movie' ? $t('фильмов') : $t('сериалов');
+  if (!pickPool().length) return toast(shownIn(selNow()).length ? $t('Здесь пока нечего включить') : `${$t('Здесь нет')} ${what}`);
   const L = pushLayer('pick'), el = L.el, f = curFolder(); el.classList.add('pick'); swipeSide(el, () => popLayer(L));
-  el.innerHTML = closeBtn('px') + `<div class="in"><div class="from">${f ? esc(f.name) : noFolder() ? 'Без подборок' : 'Все ' + (seg[tab] === 'movie' ? 'фильмы' : 'сериалы')}</div><div class="reel"><div class="strip"></div></div><div class="cap"><h2></h2><p></p></div><button class="rem" data-again><i class="led"></i><i class="go">${diceSvg}</i>Крутить ещё</button></div>`;
+  el.innerHTML = closeBtn('px') + `<div class="in"><div class="from">${f ? esc(f.name) : noFolder() ? $t('Без подборок') : $t('Все ') + (seg[tab] === 'movie' ? $t('фильмы') : $t('сериалы'))}</div><div class="reel"><div class="strip"></div></div><div class="cap"><h2></h2><p></p></div><button class="rem" data-again><i class="led"></i><i class="go">${diceSvg}</i>${$t('Крутить ещё')}</button></div>`;
   const box = el.querySelector('.in'), strip = el.querySelector('.strip'), again = el.querySelector('[data-again]'); let win = null, busy = false, an = null;
   const cap = () => {
     const it = db.items[uid(win.type, win.id)], still = it && pickPool().includes(it), m = (it || win).runtime;
-    el.querySelector('.cap h2').textContent = win.title;
-    el.querySelector('.cap p').textContent = !it ? 'Убрано из списков' : !still ? statusName(it.status) : [it.year, it.type === 'movie' && m ? (m >= 60 ? Math.floor(m / 60) + ' ч ' : '') + m % 60 + ' мин' : '', (it.genres || [])[0]].filter(Boolean).join(' · ');
+    el.querySelector('.cap h2').textContent = ti(win);
+    el.querySelector('.cap p').textContent = !it ? $t('Убрано из списков') : !still ? statusName(it.status) : [it.year, it.type === 'movie' && m ? (m >= 60 ? Math.floor(m / 60) + $t(' ч ') : '') + m % 60 + $t(' мин') : '', gens(it)[0]].filter(Boolean).join(' · ');
     again.disabled = !pickPool().length;
   };
   const spin = () => {
@@ -1068,7 +1578,7 @@ function openPick() {
     const calm = pool.length < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches, row = [], others = pool.filter(i => i !== win).sort(() => Math.random() - .5);
     if (!calm) for (let k = 0; k < 13; k++) row.push(k % 4 === 3 && others.length < 3 ? win : others[k % others.length]);
     const at = row.length; row.push(win); if (!calm) row.push(others[at % others.length]);
-    strip.innerHTML = row.map((i, k) => { const p = poster(i.poster), t = `${esc(i.title)}${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}`; return k === at ? `<button class="poster win">${t}</button>` : `<div class="poster">${t}</div>`; }).join('');
+    strip.innerHTML = row.map((i, k) => { const p = poster(po(i)), t = `${esc(ti(i))}${p ? `<img src="${p}" alt="" onerror="this.remove()">` : ''}`; return k === at ? `<button class="poster win">${t}</button>` : `<div class="poster">${t}</div>`; }).join('');
     const w = strip.querySelector('.win'), x = -w.offsetLeft;
     strip.style.transform = `translateX(${x}px)`;
     const fin = () => { busy = false; if (!stack.includes(L)) return; w.dataset.open = lastPick; cap(); box.classList.add('done'); };
@@ -1085,27 +1595,27 @@ function openPick() {
 function openCollect(f, name) {
   const from = tab, L = pushLayer('collect'), el = L.el, was = new Set(f ? f.items : []), sel = new Set(was); let type = seg[from]; swipeSide(el, () => popLayer(L));
   const list = () => Object.values(db.items).filter(i => i.type === type && !hiddenMine(i) && (from === 'want' ? i.status === 'want' || i.status === 'watching' : i.status === 'watched')).sort((a, b) => from === 'want' ? b.addedAt - a.addedAt : (b.watchedAt || 0) - (a.watchedAt || 0));
-  const tileC = i => { const k = uid(i.type, i.id), p = poster(i.poster); return `<button class="tile ctile${sel.has(k) ? ' on' : ''}" data-pick="${k}" aria-pressed="${sel.has(k)}"><div class="poster">${esc(i.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ck">${ckSvg}</i></div><div class="t">${esc(i.title)}</div></button>`; };
-  const grid = () => { const l = list(); el.querySelector('#cgrid').innerHTML = l.length ? `<div class="grid">${l.map(tileC).join('')}</div>` : `<div class="empty">В этом списке пока нет ${type === 'movie' ? 'фильмов' : 'сериалов'}.</div>`; el.querySelectorAll('[data-cseg]').forEach(b => b.classList.toggle('on', b.dataset.cseg === type)); };
+  const tileC = i => { const k = uid(i.type, i.id), p = poster(po(i)); return `<button class="tile ctile${sel.has(k) ? ' on' : ''}" data-pick="${k}" aria-pressed="${sel.has(k)}"><div class="poster">${esc(ti(i))}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="ck">${ckSvg}</i></div><div class="t">${esc(ti(i))}</div></button>`; };
+  const grid = () => { const l = list(); el.querySelector('#cgrid').innerHTML = l.length ? `<div class="grid">${l.map(tileC).join('')}</div>` : `<div class="empty">${$t('В этом списке пока нет')} ${type === 'movie' ? $t('фильмов') : $t('сериалов')}.</div>`; el.querySelectorAll('[data-cseg]').forEach(b => b.classList.toggle('on', b.dataset.cseg === type)); };
   const head = () => { el.querySelector('.cname').innerHTML = esc(name) + penSvg; };
   // Меняем только то, что отметили или сняли здесь; остальное в подборке не трогаем
   const store = make => {
     const add = [...sel].filter(k => !was.has(k)), del = [...was].filter(k => !sel.has(k));
-    if (!f) { if (!make && !add.length) return; f = { id: 'f' + Date.now(), name, items: [] }; (db.folders = db.folders || []).push(f); folderSel[from] = f.id; toast(`«${name}» на полке`); }
-    else if (add.length || del.length || f.name !== name) toast('Сохранено');
+    if (!f) { if (!make && !add.length) return; f = { id: 'f' + Date.now(), name, items: [] }; (db.folders = db.folders || []).push(f); folderSel[from] = f.id; toast(`${$t('«')}${name}${$t('» на полке')}`); }
+    else if (add.length || del.length || f.name !== name) toast($t('Сохранено'));
     f.name = name; f.items = f.items.filter(k => !del.includes(k)).concat(add.filter(k => !f.items.includes(k))); save();
   };
   // Закрыл свайпом — отмеченное не теряется; «Отмена» — ничего не меняем
   L.onclose = () => store(false);
-  el.innerHTML = `<div class="body" style="padding-top:0"><div class="chead"><div class="r"><button data-cno>Отмена</button><button class="cname" data-cname></button><button class="cok" data-cok>Готово</button></div><div class="seg cseg"><button data-cseg="movie">Фильмы</button><button data-cseg="tv">Сериалы</button></div></div><div id="cgrid"></div>${f ? '<button class="cdel" data-cdel>Удалить подборку</button>' : ''}</div>`;
+  el.innerHTML = `<div class="body" style="padding-top:0"><div class="chead"><div class="r"><button data-cno>${$t('Отмена')}</button><button class="cname" data-cname></button><button class="cok" data-cok>${$t('Готово')}</button></div><div class="seg cseg"><button data-cseg="movie">${$t('Фильмы')}</button><button data-cseg="tv">${$t('Сериалы')}</button></div></div><div id="cgrid"></div>${f ? $t('<button class="cdel" data-cdel>Удалить подборку</button>') : ''}</div>`;
   L.onButton = t => {
     const d = t.dataset;
     if (d.pick) { const on = !sel.has(d.pick); if (on) sel.add(d.pick); else sel.delete(d.pick); t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); }
     else if (d.cseg) { type = d.cseg; grid(); }
     else if (d.cno !== undefined) { L.onclose = null; popLayer(L); }
     else if (d.cok !== undefined) { L.onclose = null; store(true); popLayer(L); }
-    else if (d.cname !== undefined) ask({ title: 'Название', input: true, value: name, ok: 'Сохранить' }).then(n => { if (n) { name = n; head(); } });
-    else if (d.cdel !== undefined) ask({ title: `Удалить «${f.name}»?`, text: 'Фильмы останутся в твоих списках.', ok: 'Удалить', danger: true }).then(y => {
+    else if (d.cname !== undefined) ask({ title: $t('Название'), input: true, value: name, ok: $t('Сохранить') }).then(n => { if (n) { name = n; head(); } });
+    else if (d.cdel !== undefined) ask({ title: `${$t('Удалить «')}${f.name}${$t('»?')}`, text: $t('Фильмы останутся в твоих списках.'), ok: $t('Удалить'), danger: true }).then(y => {
       if (!y) return;
       db.folders = db.folders.filter(x => x !== f); for (const k in folderSel) if (folderSel[k] === f.id) folderSel[k] = null;
       save(); L.onclose = null; popLayer(L); });
@@ -1113,11 +1623,11 @@ function openCollect(f, name) {
   head(); grid();
 }
 // Свои окна вместо prompt/confirm: на iPhone с экрана «Домой» и во встроенных браузерах системные окна не показываются
-function ask({ title, text = '', input = false, value = '', ok = 'Готово', danger = false, extra = '' }) {
+function ask({ title, text = '', input = false, value = '', ok = $t('Готово'), danger = false, extra = '' }) {
   return new Promise(done => {
     const el = $('#dlg');
     el.innerHTML = `<div class="dbox"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${input ? `<input class="field" id="dlgin" value="${esc(value)}" autocomplete="off" maxlength="40">` : ''}
-      <div class="dbtns"><button data-a="no">Отмена</button><button data-a="ok" class="${danger ? 'danger' : 'okb'}">${esc(ok)}</button></div>${extra ? `<button data-a="extra" class="dextra">${esc(extra)}</button>` : ''}</div>`;
+      <div class="dbtns"><button data-a="no">${$t('Отмена')}</button><button data-a="ok" class="${danger ? 'danger' : 'okb'}">${esc(ok)}</button></div>${extra ? `<button data-a="extra" class="dextra">${esc(extra)}</button>` : ''}</div>`;
     el.classList.add('open');
     // Фокус сразу, в том же нажатии: иначе iPhone не откроет клавиатуру
     const inp = $('#dlgin'); if (inp) { inp.focus(); inp.select(); inp.onkeydown = e => { if (e.key === 'Enter') finish('ok'); }; }
@@ -1126,44 +1636,44 @@ function ask({ title, text = '', input = false, value = '', ok = 'Готово',
   });
 }
 async function newFolder() {
-  const name = await ask({ title: 'Новая подборка', input: true, ok: 'Создать' }); if (!name) return null;
+  const name = await ask({ title: $t('Новая подборка'), input: true, ok: $t('Создать') }); if (!name) return null;
   const f = { id: 'f' + Date.now(), name, items: [] }; (db.folders = db.folders || []).push(f); save(); return f;
 }
-function needKey() { return `<div class="empty">Нужен бесплатный ключ TMDB.<br>Добавь его в настройках (шестерёнка вверху).</div>`; }
+function needKey() { return `<div class="empty">${$t('Нужен бесплатный ключ TMDB.')}<br>${$t('Добавь его в настройках (шестерёнка вверху).')}</div>`; }
 function renderResults() {
   const el = $('#res'); if (!el) return;
   // Пусто в строке — подбор свайпами; начал писать — только поиск
   if (!query.trim()) return renderDeck();
   if (!db.key) { el.innerHTML = needKey(); return; }
-  if (!navigator.onLine) { el.innerHTML = `<div class="empty">Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.</div>`; return; }
+  if (!navigator.onLine) { el.innerHTML = `<div class="empty">${$t('Нет интернета. Поиск заработает, когда появится связь. Твои списки доступны и без него.')}</div>`; return; }
   if (results === null) { el.innerHTML = `<div class="skrow">${'<div class="sk"></div>'.repeat(3)}</div>`.repeat(2); return; }
   if (results.error) { el.innerHTML = `<div class="empty">${results.error}</div>`; return; }
   // Нашлось по названию, но скрыто настройками — показываем отдельно, а не молчим
   const hid = query.trim() ? results.list.filter(x => !visible([x]).length && near(query, x) >= 0.6).slice(0, 12) : [];
-  const hidHtml = hid.length ? `<div class="shelf"><h3>Скрыто настройками<span class="cnt">${hid.length}</span></h3><div class="sub">Подходит по названию, но ты скрыл этот жанр, страну или сам фильм</div><div class="scroller">${hid.map(x => tile(x)).join('')}</div></div>` : '';
+  const hidHtml = hid.length ? `<div class="shelf"><h3>${$t('Скрыто настройками')}<span class="cnt">${hid.length}</span></h3><div class="sub">${$t('Подходит по названию, но ты скрыл этот жанр, страну или сам фильм')}</div><div class="scroller">${hid.map(x => tile(x)).join('')}</div></div>` : '';
   if (hid.length && !visible(results.list).length && !visible(results.maybe).length) { el.innerHTML = hidHtml; return; }
-  if (!visible(results.list).length && !visible(results.maybe).length) { el.innerHTML = `<div class="empty">Ничего не нашлось.</div>`; return; }
+  if (!visible(results.list).length && !visible(results.maybe).length) { el.innerHTML = `<div class="empty">${$t('Ничего не нашлось.')}</div>`; return; }
   const groups = l => { l = visible(l); const mv = l.filter(x => x.type === 'movie'), tv = l.filter(x => x.type === 'tv');
     // Каждая группа — одна лента: первые видно сразу, остальное листается вправо
     const row = (t, l) => `<div class="shelf"><h3>${t}<span class="cnt">${l.length}</span></h3><div class="scroller">${l.map(tile).join('')}</div></div>`;
-    return (mv.length ? row('Фильмы', mv) : '') + (tv.length ? row('Сериалы', tv) : ''); };
+    return (mv.length ? row($t('Фильмы'), mv) : '') + (tv.length ? row($t('Сериалы'), tv) : ''); };
   const main = visible(results.list); if (main[0]) ambient(main[0]);
   el.innerHTML = groups(main) + hidHtml
-    + (visible(results.maybe).length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? 'Возможно, ты искал' : 'Точного совпадения нет. Возможно, ты искал:'}</p>${groups(results.maybe)}` : '');
+    + (visible(results.maybe).length ? `${results.list.length ? '<hr class="split">' : ''}<p class="count" style="margin-top:${results.list.length ? 20 : 0}px">${results.list.length ? $t('Возможно, ты искал') : $t('Точного совпадения нет. Возможно, ты искал:')}</p>${groups(results.maybe)}` : '');
 }
 // Свет от постера на весь экран поиска: два слоя сменяют друг друга
 addEventListener('scroll', () => document.body.classList.toggle('scr', scrollY > 6), { passive: true });
 let ambSrc = '';
 function ambient(x) {
-  const src = x ? poster(x.poster, 'w92') : ''; if (src === ambSrc) return; ambSrc = src;
+  const src = x ? poster(po(x), 'w92') : ''; if (src === ambSrc) return; ambSrc = src;
   const [a, b] = document.querySelectorAll('#amb i'), on = a.classList.contains('on') ? a : b, off = on === a ? b : a;
   if (!src) { on.classList.remove('on'); return; }
   const im = new Image(); im.onload = () => { if (ambSrc !== src) return; off.style.backgroundImage = `url("${src.replace(/["\\]/g, '')}")`; off.classList.add('on'); on.classList.remove('on'); }; im.src = src;
 }
 const votes = {}; // сколько оценок у найденного: известное — выше
 const pick = d => (d.results || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').map(x => { const it = fromApi(x); it.orig = x.original_title || x.original_name || ''; votes[uid(it.type, it.id)] = x.vote_count || 0; return it; });
-const RU = 'йцукенгшщзхъфывапролджэячсмитьбю', EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
-const swapLayout = q => [...q.toLowerCase()].map(c => RU.includes(c) ? EN[RU.indexOf(c)] : EN.includes(c) ? RU[EN.indexOf(c)] : c).join('');
+const RU = 'йцукенгшщзхъфывапролджэячсмитьбю', ENK = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+const swapLayout = q => [...q.toLowerCase()].map(c => RU.includes(c) ? ENK[RU.indexOf(c)] : ENK.includes(c) ? RU[ENK.indexOf(c)] : c).join('');
 function variants(q) {
   const words = q.toLowerCase().split(/\s+/).filter(w => w.length >= 3), out = new Set();
   out.add(swapLayout(q));
@@ -1185,11 +1695,11 @@ function sim(a, b) {
   for (const k in A) { ta += A[k]; if (B[k]) n += Math.min(A[k], B[k]); } for (const k in B) tb += B[k];
   return ta + tb ? 2 * n / (ta + tb) : 0;
 }
-const errText = e => e.message === 'badkey' ? 'Ключ TMDB не подходит. Проверь его в настройках.' : 'Не получилось загрузить. Проверь интернет.';
+const errText = e => e.message === 'badkey' ? $t('Ключ TMDB не подходит. Проверь его в настройках.') : $t('Не получилось загрузить. Проверь интернет.');
 // Запрос без лишнего: «сериал», «2 сезон», год, знаки; и без номера части («Дюна 2» → «Дюна»)
 function cleanQ(q) {
-  const t = q.toLowerCase().replace(/ё/g, 'е').replace(/\d+\s*(-?[йя]\s*)?сезон|сезон\s*\d+/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/).filter(w => w && !/^(сериал|фильм|мультфильм|мультик|аниме|смотреть|онлайн|сезон)$/.test(w));
+  const t = q.toLowerCase().replace(/ё/g, 'е').replace(/\d+\s*(-?[йя]\s*)?сезон|сезон\s*\d+|season\s*\d+/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/).filter(w => w && !/^(сериал|фильм|мультфильм|мультик|аниме|смотреть|онлайн|сезон|season|online|trailer)$/.test(w));
   const y = t.filter(w => !/^(19\d\d|20[0-2]\d)$/.test(w));
   return (y.length ? y : t).join(' ');
 }
@@ -1228,15 +1738,15 @@ async function doSearch() {
 
 // ---------- Скрытые жанры и спрятанное ----------
 const GENRES = [
-  { k: 'anime', t: 'Аниме' }, { k: 'cartoon', t: 'Мультфильмы и аниме', ids: [16] }, { k: 'horror', t: 'Ужасы', ids: [27] },
-  { k: 'doc', t: 'Документальное', ids: [99] }, { k: 'reality', t: 'Реалити и ток-шоу', ids: [10764, 10767, 10763] },
-  { k: 'kids', t: 'Детское и семейное', ids: [10762, 10751] }, { k: 'romance', t: 'Мелодрамы', ids: [10749, 10766] },
-  { k: 'music', t: 'Музыкальные', ids: [10402] }, { k: 'western', t: 'Вестерны', ids: [37] }, { k: 'war', t: 'Военные', ids: [10752, 10768] },
-  { k: 'fantasy', t: 'Фэнтези и фантастика', ids: [14, 878, 10765] }, { k: 'crime', t: 'Криминал', ids: [80] }, { k: 'comedy', t: 'Комедии', ids: [35] },
-  { k: 'thriller', t: 'Триллеры', ids: [53] }, { k: 'action', t: 'Боевики', ids: [28, 10759] }, { k: 'history', t: 'Исторические', ids: [36] }, { k: 'drama', t: 'Драмы', ids: [18] },
+  { k: 'anime', t: $t('Аниме') }, { k: 'cartoon', t: $t('Мультфильмы и аниме'), ids: [16] }, { k: 'horror', t: $t('Ужасы'), ids: [27] },
+  { k: 'doc', t: $t('Документальное'), ids: [99] }, { k: 'reality', t: $t('Реалити и ток-шоу'), ids: [10764, 10767, 10763] },
+  { k: 'kids', t: $t('Детское и семейное'), ids: [10762, 10751] }, { k: 'romance', t: $t('Мелодрамы'), ids: [10749, 10766] },
+  { k: 'music', t: $t('Музыкальные'), ids: [10402] }, { k: 'western', t: $t('Вестерны'), ids: [37] }, { k: 'war', t: $t('Военные'), ids: [10752, 10768] },
+  { k: 'fantasy', t: $t('Фэнтези и фантастика'), ids: [14, 878, 10765] }, { k: 'crime', t: $t('Криминал'), ids: [80] }, { k: 'comedy', t: $t('Комедии'), ids: [35] },
+  { k: 'thriller', t: $t('Триллеры'), ids: [53] }, { k: 'action', t: $t('Боевики'), ids: [28, 10759] }, { k: 'history', t: $t('Исторические'), ids: [36] }, { k: 'drama', t: $t('Драмы'), ids: [18] },
 ];
 // Страны — по языку оригинала (он есть у каждого фильма из TMDB)
-const COUNTRIES = [['ja', '🇯🇵', 'Япония'], ['ko', '🇰🇷', 'Корея'], ['zh', '🇨🇳', 'Китай'], ['cn', '🇭🇰', 'Гонконг'], ['hi', '🇮🇳', 'Индия'], ['th', '🇹🇭', 'Таиланд'], ['tr', '🇹🇷', 'Турция'], ['ru', '🇷🇺', 'Россия'], ['uk', '🇺🇦', 'Украина'], ['pl', '🇵🇱', 'Польша'], ['fr', '🇫🇷', 'Франция'], ['de', '🇩🇪', 'Германия'], ['it', '🇮🇹', 'Италия'], ['es', '🇪🇸', 'Испания и Латинская Америка'], ['pt', '🇧🇷', 'Бразилия и Португалия'], ['sv', '🇸🇪', 'Швеция'], ['da', '🇩🇰', 'Дания'], ['no', '🇳🇴', 'Норвегия'], ['fi', '🇫🇮', 'Финляндия'], ['nl', '🇳🇱', 'Нидерланды'], ['ar', '🇸🇦', 'Арабские страны'], ['fa', '🇮🇷', 'Иран'], ['he', '🇮🇱', 'Израиль'], ['id', '🇮🇩', 'Индонезия'], ['tl', '🇵🇭', 'Филиппины']];
+const COUNTRIES = [['ja', '🇯🇵', $t('Япония')], ['ko', '🇰🇷', $t('Корея')], ['zh', '🇨🇳', $t('Китай')], ['cn', '🇭🇰', $t('Гонконг')], ['hi', '🇮🇳', $t('Индия')], ['th', '🇹🇭', $t('Таиланд')], ['tr', '🇹🇷', $t('Турция')], ['ru', '🇷🇺', $t('Россия')], ['uk', '🇺🇦', $t('Украина')], ['pl', '🇵🇱', $t('Польша')], ['fr', '🇫🇷', $t('Франция')], ['de', '🇩🇪', $t('Германия')], ['it', '🇮🇹', $t('Италия')], ['es', '🇪🇸', $t('Испания и Латинская Америка')], ['pt', '🇧🇷', $t('Бразилия и Португалия')], ['sv', '🇸🇪', $t('Швеция')], ['da', '🇩🇰', $t('Дания')], ['no', '🇳🇴', $t('Норвегия')], ['fi', '🇫🇮', $t('Финляндия')], ['nl', '🇳🇱', $t('Нидерланды')], ['ar', '🇸🇦', $t('Арабские страны')], ['fa', '🇮🇷', $t('Иран')], ['he', '🇮🇱', $t('Израиль')], ['id', '🇮🇩', $t('Индонезия')], ['tl', '🇵🇭', $t('Филиппины')]];
 const isAnime = x => (x.g || []).includes(16) && x.lang === 'ja';
 // Скрыто ли из поиска, подборок и фильмографий: спрятано вручную или жанр выключен
 // Студии в карточке: по умолчанию одна главная — канал или крупный бренд, иначе первая со значком; ползунок в настройках — все
@@ -1244,7 +1754,7 @@ function studiosShown(it) {
   const l = (it.studios || []).map(st => typeof st === 'string' ? { n: st } : st);
   return db.allStudios ? l : l.length ? [l.find(st => st.b) || l.find(st => st.l) || l[0]] : []; // канал/бренд, иначе первая со значком
 }
-const ctrySum = () => { const l = COUNTRIES.filter(c => (db.offLangs || []).includes(c[0])); return l.length ? 'Скрыто: ' + l.map(c => c[1] + ' ' + c[2]).join(', ') : 'Ничего не скрыто'; };
+const ctrySum = () => { const l = COUNTRIES.filter(c => (db.offLangs || []).includes(c[0])); return l.length ? $t('Скрыто: ') + l.map(c => c[1] + ' ' + c[2]).join(', ') : $t('Ничего не скрыто'); };
 function hiddenX(x) {
   if ((db.hiddenItems || {})[uid(x.type, x.id)]) return true;
   if (x.lang && (db.offLangs || []).includes(x.lang)) return true;
@@ -1272,70 +1782,70 @@ const COLLECTIONS = {
     fixed(M('🟣', 'HBO Max', PROV('1899|384')), '#7b3fe4', '#b99cff'),
     fixed(M('🔴', 'Netflix', PROV('8')), '#e50914', '#ff4a52'),
     fixed(M('🍏', 'Apple TV+', PROV('350')), '#8e8e93', '#e5e5ea'),
-    M('🚀', 'Фантастика, от которой не оторваться', { with_genres: '878', 'vote_count.gte': '3000' }),
-    M('🧠', 'Фильмы, после которых долго думаешь', { with_genres: '9648,53', 'vote_count.gte': '2000' }),
-    M('🕵️', 'Детективы и расследования', { with_genres: '80,9648' }),
-    M('🔪', 'Триллеры с неожиданным финалом', { with_genres: '53', 'vote_count.gte': '3000' }),
-    M('😂', 'Комедии на вечер', { with_genres: '35', 'vote_count.gte': '2000', without_genres: '16' }),
-    M('💥', 'Боевики, где не скучно', { with_genres: '28', 'vote_count.gte': '3000' }),
-    M('🧙', 'Фэнтези и волшебные миры', { with_genres: '14', 'vote_count.gte': '2000', without_genres: '16' }),
-    M('👻', 'Ужасы, от которых не уснёшь', { with_genres: '27', 'vote_count.gte': '1500' }),
-    M('⚔️', 'Про войну', { with_genres: '10752' }),
-    M('🏛', 'Исторические', { with_genres: '36' }),
-    M('❤️', 'Истории любви', { with_genres: '10749', 'vote_count.gte': '1500' }),
-    M('🎨', 'Мультфильмы не только для детей', { with_genres: '16', without_original_language: 'ja', 'vote_count.gte': '2000' }),
-    M('🌸', 'Аниме-фильмы', { with_genres: '16', with_original_language: 'ja', 'vote_count.gte': '500' }),
-    M('📼', 'Лучшее из 80-х', { 'primary_release_date.gte': '1980-01-01', 'primary_release_date.lte': '1989-12-31', 'vote_count.gte': '1500' }),
-    M('💿', 'Лучшее из 90-х', { 'primary_release_date.gte': '1990-01-01', 'primary_release_date.lte': '1999-12-31', 'vote_count.gte': '2000' }),
-    M('📀', 'Лучшее из 2000-х', { 'primary_release_date.gte': '2000-01-01', 'primary_release_date.lte': '2009-12-31', 'vote_count.gte': '3000' }),
-    M('🇰🇷', 'Корейское кино', { with_original_language: 'ko', 'vote_count.gte': '300' }),
-    M('🇫🇷', 'Французское кино', { with_original_language: 'fr', 'vote_count.gte': '500' }),
-    M('🇯🇵', 'Японское кино', { with_original_language: 'ja', without_genres: '16', 'vote_count.gte': '200' }),
-    M('⏱', 'Короткие — до полутора часов', { 'with_runtime.lte': '95', 'vote_count.gte': '1500' }),
-    M('🏔', 'Эпики на целый вечер', { 'with_runtime.gte': '160', 'vote_count.gte': '1500' }),
-    M('📽', 'Документальное', { with_genres: '99', 'vote_count.gte': '300' }),
-    M('🎵', 'Музыка и музыканты', { with_genres: '10402', 'vote_count.gte': '500' }),
-    M('🤠', 'Вестерны', { with_genres: '37', 'vote_count.gte': '500' }),
-    M('💎', 'Недооценённые жемчужины', { 'vote_average.gte': '7.4', 'vote_count.gte': '300', 'vote_count.lte': '2500', sort_by: 'popularity.desc' }),
-    M('🆕', 'Лучшее за ' + yearNow + ' год', { primary_release_year: String(yearNow), 'vote_count.gte': '200' }),
-    M('🏆', 'Лучшие фильмы всех времён', { 'vote_count.gte': '15000' }),
+    M('🚀', $t('Фантастика, от которой не оторваться'), { with_genres: '878', 'vote_count.gte': '3000' }),
+    M('🧠', $t('Фильмы, после которых долго думаешь'), { with_genres: '9648,53', 'vote_count.gte': '2000' }),
+    M('🕵️', $t('Детективы и расследования'), { with_genres: '80,9648' }),
+    M('🔪', $t('Триллеры с неожиданным финалом'), { with_genres: '53', 'vote_count.gte': '3000' }),
+    M('😂', $t('Комедии на вечер'), { with_genres: '35', 'vote_count.gte': '2000', without_genres: '16' }),
+    M('💥', $t('Боевики, где не скучно'), { with_genres: '28', 'vote_count.gte': '3000' }),
+    M('🧙', $t('Фэнтези и волшебные миры'), { with_genres: '14', 'vote_count.gte': '2000', without_genres: '16' }),
+    M('👻', $t('Ужасы, от которых не уснёшь'), { with_genres: '27', 'vote_count.gte': '1500' }),
+    M('⚔️', $t('Про войну'), { with_genres: '10752' }),
+    M('🏛', $t('Исторические'), { with_genres: '36' }),
+    M('❤️', $t('Истории любви'), { with_genres: '10749', 'vote_count.gte': '1500' }),
+    M('🎨', $t('Мультфильмы не только для детей'), { with_genres: '16', without_original_language: 'ja', 'vote_count.gte': '2000' }),
+    M('🌸', $t('Аниме-фильмы'), { with_genres: '16', with_original_language: 'ja', 'vote_count.gte': '500' }),
+    M('📼', $t('Лучшее из 80-х'), { 'primary_release_date.gte': '1980-01-01', 'primary_release_date.lte': '1989-12-31', 'vote_count.gte': '1500' }),
+    M('💿', $t('Лучшее из 90-х'), { 'primary_release_date.gte': '1990-01-01', 'primary_release_date.lte': '1999-12-31', 'vote_count.gte': '2000' }),
+    M('📀', $t('Лучшее из 2000-х'), { 'primary_release_date.gte': '2000-01-01', 'primary_release_date.lte': '2009-12-31', 'vote_count.gte': '3000' }),
+    M('🇰🇷', $t('Корейское кино'), { with_original_language: 'ko', 'vote_count.gte': '300' }),
+    M('🇫🇷', $t('Французское кино'), { with_original_language: 'fr', 'vote_count.gte': '500' }),
+    M('🇯🇵', $t('Японское кино'), { with_original_language: 'ja', without_genres: '16', 'vote_count.gte': '200' }),
+    M('⏱', $t('Короткие — до полутора часов'), { 'with_runtime.lte': '95', 'vote_count.gte': '1500' }),
+    M('🏔', $t('Эпики на целый вечер'), { 'with_runtime.gte': '160', 'vote_count.gte': '1500' }),
+    M('📽', $t('Документальное'), { with_genres: '99', 'vote_count.gte': '300' }),
+    M('🎵', $t('Музыка и музыканты'), { with_genres: '10402', 'vote_count.gte': '500' }),
+    M('🤠', $t('Вестерны'), { with_genres: '37', 'vote_count.gte': '500' }),
+    M('💎', $t('Недооценённые жемчужины'), { 'vote_average.gte': '7.4', 'vote_count.gte': '300', 'vote_count.lte': '2500', sort_by: 'popularity.desc' }),
+    M('🆕', $t('Лучшее за ') + yearNow + $t(' год'), { primary_release_year: String(yearNow), 'vote_count.gte': '200' }),
+    M('🏆', $t('Лучшие фильмы всех времён'), { 'vote_count.gte': '15000' }),
   ],
   tv: [
-    T('🔫', 'Криминальные сериалы', { with_genres: '80', 'vote_count.gte': '800' }),
-    T('🕵️', 'Детективные', { with_genres: '9648', 'vote_count.gte': '500' }),
-    T('🚀', 'Фантастика и фэнтези', { with_genres: '10765', 'vote_count.gte': '800' }),
-    T('😂', 'Комедийные', { with_genres: '35', without_genres: '16,99,10764', without_original_language: 'ko', 'vote_count.gte': '500' }),
-    T('🎭', 'Сильные драмы', { with_genres: '18', without_genres: '16,99', 'vote_count.gte': '1500' }),
-    T('🌸', 'Аниме-сериалы', { with_genres: '16', with_original_language: 'ja', 'vote_count.gte': '300', sort_by: 'popularity.desc' }),
-    T('🧪', 'Мультсериалы для взрослых', { with_genres: '16', without_original_language: 'ja', 'vote_count.gte': '500', without_genres: '10762' }),
-    T('⚔️', 'Война и политика', { with_genres: '10768', 'vote_count.gte': '100' }),
-    T('📽', 'Документальные', { with_genres: '99', 'vote_count.gte': '100' }),
-    T('🇰🇷', 'Корейские дорамы', { with_original_language: 'ko', 'vote_count.gte': '200' }),
-    T('🇬🇧', 'Британские сериалы', { with_origin_country: 'GB', without_genres: '99,16,10764', 'vote_count.gte': '500' }),
-    T('🇪🇸', 'Испанские сериалы', { with_original_language: 'es', 'vote_count.gte': '300' }),
-    T('🧩', 'Мини-сериалы — за пару вечеров', { with_type: '2', without_genres: '99,16', 'vote_count.gte': '300' }),
-    T('📺', 'Классика 90-х и 2000-х', { 'first_air_date.gte': '1990-01-01', 'first_air_date.lte': '2009-12-31', 'vote_count.gte': '1000' }),
-    T('🆕', 'Новые сериалы ' + yearNow + ' года', { 'first_air_date.gte': yearNow + '-01-01', 'vote_count.gte': '50', sort_by: 'popularity.desc' }),
-    T('💎', 'Недооценённые', { 'vote_average.gte': '7.8', 'vote_count.gte': '100', 'vote_count.lte': '800', sort_by: 'popularity.desc', without_genres: '16,10767,10763' }),
-    T('🍿', 'Затягивают с первой серии', { 'vote_average.gte': '8', 'vote_count.gte': '2000', without_genres: '16' }),
-    T('👨‍👩‍👧', 'Семейные', { with_genres: '10751', 'vote_count.gte': '200' }),
-    T('🤠', 'Вестерны', { with_genres: '37', 'vote_count.gte': '50' }),
+    T('🔫', $t('Криминальные сериалы'), { with_genres: '80', 'vote_count.gte': '800' }),
+    T('🕵️', $t('Детективные'), { with_genres: '9648', 'vote_count.gte': '500' }),
+    T('🚀', $t('Фантастика и фэнтези'), { with_genres: '10765', 'vote_count.gte': '800' }),
+    T('😂', $t('Комедийные'), { with_genres: '35', without_genres: '16,99,10764', without_original_language: 'ko', 'vote_count.gte': '500' }),
+    T('🎭', $t('Сильные драмы'), { with_genres: '18', without_genres: '16,99', 'vote_count.gte': '1500' }),
+    T('🌸', $t('Аниме-сериалы'), { with_genres: '16', with_original_language: 'ja', 'vote_count.gte': '300', sort_by: 'popularity.desc' }),
+    T('🧪', $t('Мультсериалы для взрослых'), { with_genres: '16', without_original_language: 'ja', 'vote_count.gte': '500', without_genres: '10762' }),
+    T('⚔️', $t('Война и политика'), { with_genres: '10768', 'vote_count.gte': '100' }),
+    T('📽', $t('Документальные'), { with_genres: '99', 'vote_count.gte': '100' }),
+    T('🇰🇷', $t('Корейские дорамы'), { with_original_language: 'ko', 'vote_count.gte': '200' }),
+    T('🇬🇧', $t('Британские сериалы'), { with_origin_country: 'GB', without_genres: '99,16,10764', 'vote_count.gte': '500' }),
+    T('🇪🇸', $t('Испанские сериалы'), { with_original_language: 'es', 'vote_count.gte': '300' }),
+    T('🧩', $t('Мини-сериалы — за пару вечеров'), { with_type: '2', without_genres: '99,16', 'vote_count.gte': '300' }),
+    T('📺', $t('Классика 90-х и 2000-х'), { 'first_air_date.gte': '1990-01-01', 'first_air_date.lte': '2009-12-31', 'vote_count.gte': '1000' }),
+    T('🆕', $t('Новые сериалы ') + yearNow + $t(' года'), { 'first_air_date.gte': yearNow + '-01-01', 'vote_count.gte': '50', sort_by: 'popularity.desc' }),
+    T('💎', $t('Недооценённые'), { 'vote_average.gte': '7.8', 'vote_count.gte': '100', 'vote_count.lte': '800', sort_by: 'popularity.desc', without_genres: '16,10767,10763' }),
+    T('🍿', $t('Затягивают с первой серии'), { 'vote_average.gte': '8', 'vote_count.gte': '2000', without_genres: '16' }),
+    T('👨‍👩‍👧', $t('Семейные'), { with_genres: '10751', 'vote_count.gte': '200' }),
+    T('🤠', $t('Вестерны'), { with_genres: '37', 'vote_count.gte': '50' }),
     fixed(T('🟣', 'HBO', { with_networks: '49', 'vote_count.gte': '100', sort_by: 'popularity.desc' }), '#7b3fe4', '#b99cff'),
     fixed(T('🔴', 'Netflix', { with_networks: '213', 'vote_count.gte': '100', sort_by: 'popularity.desc' }), '#e50914', '#ff4a52'),
     fixed(T('🍏', 'Apple TV+', { with_networks: '2552', 'vote_count.gte': '50', sort_by: 'popularity.desc' }), '#8e8e93', '#e5e5ea'),
     T('📦', 'Prime Video', { with_networks: '1024', 'vote_count.gte': '500' }),
-    T('🏆', 'Лучшие сериалы всех времён', { 'vote_count.gte': '5000', without_genres: '16' }),
+    T('🏆', $t('Лучшие сериалы всех времён'), { 'vote_count.gte': '5000', without_genres: '16' }),
   ],
 };
 const TOP = [
-  { t: 'Популярное на этой неделе' },
+  { t: $t('Популярное на этой неделе') },
 ];
 const listOf = (d, type) => (d.results || []).filter(x => (type || x.media_type) === 'movie' || (type || x.media_type) === 'tv').map(x => fromApi(x, type));
 let discLoading = {};
 // ---------- Подбор свайпами: вкладка «Поиск», пока строка пустая ----------
 // Вправо — «Посмотрю», вверх — «Просмотрено», влево — пропустить. Рекомендации — от просмотренного
 const DK = { movie: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' }, tv: { l: null, seeds: null, i: 0, busy: false, end: false, err: '' } };
-const DKN = { 28: 'боевик', 12: 'приключения', 16: 'мультфильм', 35: 'комедия', 80: 'криминал', 99: 'документальный', 18: 'драма', 10751: 'семейный', 14: 'фэнтези', 36: 'история', 27: 'ужасы', 10402: 'музыка', 9648: 'детектив', 10749: 'мелодрама', 878: 'фантастика', 53: 'триллер', 10752: 'военный', 37: 'вестерн', 10759: 'боевик и приключения', 10762: 'детский', 10764: 'реалити', 10765: 'фантастика и фэнтези', 10766: 'мыльная опера', 10768: 'война и политика' };
+const DKN = { 28: $t('боевик'), 12: $t('приключения'), 16: $t('мультфильм'), 35: $t('комедия'), 80: $t('криминал'), 99: $t('документальный'), 18: $t('драма'), 10751: $t('семейный'), 14: $t('фэнтези'), 36: $t('история'), 27: $t('ужасы'), 10402: $t('музыка'), 9648: $t('детектив'), 10749: $t('мелодрама'), 878: $t('фантастика'), 53: $t('триллер'), 10752: $t('военный'), 37: $t('вестерн'), 10759: $t('боевик и приключения'), 10762: $t('детский'), 10764: $t('реалити'), 10765: $t('фантастика и фэнтези'), 10766: $t('мыльная опера'), 10768: $t('война и политика') };
 const dayNo = () => Math.floor(Date.now() / 864e5);
 const deckOn = () => !!$('.deck');
 // Пропущенное возвращается через 90 дней
@@ -1394,8 +1904,8 @@ const dkIc = {
 };
 const dkSvg = k => `<svg viewBox="0 0 36 36" aria-hidden="true">${dkIc[k]}</svg>`;
 function dkCard(x) {
-  const p = poster(x.poster, 'w500'), st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
-  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(x.title)}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(x.title)}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p></div>${st('want', 'Посмотрю')}${st('watched', 'Просмотрено')}${st('skip', 'Пропустить')}${st('hide', 'Спрятать')}</div>`;
+  const p = poster(po(x), 'w500'), st = (k, t) => `<div class="stamp ${k}"><i>${dkSvg(k)}</i>${t}</div>`;
+  return `<div class="dcard" data-dkid="${uid(x.type, x.id)}"><div class="ph">${esc(ti(x))}</div>${p ? `<img class="pic" src="${p}" alt="" draggable="false" onerror="this.remove()">` : ''}<div class="dinfo"><h2>${esc(ti(x))}</h2><p>${[x.year, genresOf(x)].filter(Boolean).map(esc).join(' · ')}</p></div>${st('want', $t('Посмотрю'))}${st('watched', $t('Просмотрено'))}${st('skip', $t('Пропустить'))}${st('hide', $t('Спрятать'))}</div>`;
 }
 function renderDeck() {
   const el = $('#res'), t = seg.search, d = DK[t];
@@ -1403,7 +1913,7 @@ function renderDeck() {
   if (!d.l) d.l = ((db.disc || {}).dk || {})[t] || null;
   // Порядок — как у вкладок под кнопками
   const bt = (k, n) => `<button data-dk="${k}" aria-label="${n}"><i>${dkSvg(k)}</i></button>`;
-  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts"><div class="d3">${bt('want', 'Посмотрю') + bt('watched', 'Просмотрено') + bt('skip', 'Пропустить')}</div>${bt('hide', 'Спрятать')}</div></div>`;
+  el.innerHTML = `<div class="deck"><div class="dtop">${segBar()}</div><div class="dcards"></div><div class="dacts"><div class="d3">${bt('want', $t('Посмотрю')) + bt('watched', $t('Просмотрено')) + bt('skip', $t('Пропустить'))}</div>${bt('hide', $t('Спрятать'))}</div></div>`;
   drawCards();
 }
 function drawCards() {
@@ -1423,7 +1933,7 @@ function drawCards() {
   if (l.length) ambient(l[0]);
   else {
     const off = !navigator.onLine, some = Object.keys(db.skipped || {}).some(k => k.startsWith(t + '-') && dkSkipped(k));
-    box.insertAdjacentHTML('afterbegin', !off && !d.err && !d.end ? '<div class="sk" role="status" aria-label="Подбираю"></div>' : `<div class="empty">${off ? 'Нет интернета. Новые карточки появятся, когда будет связь.' : d.err ? esc(d.err) + '<button class="wide" data-dkre="1">Попробовать ещё раз</button>' : 'Пока это всё, что нашлось по твоим спискам.' + (some ? '<button class="wide" data-dkre="2">Показать пропущенные</button>' : '')}</div>`);
+    box.insertAdjacentHTML('afterbegin', !off && !d.err && !d.end ? $t('<div class="sk" role="status" aria-label="Подбираю"></div>') : `<div class="empty">${off ? $t('Нет интернета. Новые карточки появятся, когда будет связь.') : d.err ? esc(d.err) + $t('<button class="wide" data-dkre="1">Попробовать ещё раз</button>') : $t('Пока это всё, что нашлось по твоим спискам.') + (some ? $t('<button class="wide" data-dkre="2">Показать пропущенные</button>') : '')}</div>`);
   }
   if (l.length < 10 && !d.err) dkFill(t);
 }
@@ -1447,7 +1957,7 @@ function dkSuck(c, st) {
 function dkAct(st, vx = 0, vy = 0, btn = false) {
   const c = $('.dcard.top'); if (!c) return;
   const id = c.dataset.dkid, base = pool[id]; if (!base) return;
-  if (st === 'hide') { (db.hiddenItems = db.hiddenItems || {})[id] = { id: base.id, type: base.type, title: base.title, year: base.year, poster: base.poster, at: Date.now() }; save(); toast('Спрятано. Вернуть — в настройках'); }
+  if (st === 'hide') { (db.hiddenItems = db.hiddenItems || {})[id] = { id: base.id, type: base.type, title: base.title, year: base.year, poster: base.poster, ...(base.tl ? { tl: base.tl } : {}), at: Date.now() }; save(); toast($t('Спрятано. Вернуть — в настройках')); }
   else if (st === 'skip') { (db.skipped = db.skipped || {})[id] = dayNo(); for (const k in db.skipped) if (!dkSkipped(k)) delete db.skipped[k]; save(); }
   else {
     const it = { ...base, status: st }; delete it.why; delete it.whyP;
@@ -1622,29 +2132,29 @@ function renderShelves() {
   const top = dc.top, cols = dc[type];
   [top && top.lists, cols && cols.cols.map(c => c.items)].forEach(g => (g || []).flat().forEach(x => pool[uid(x.type, x.id)] = pool[uid(x.type, x.id)] || x));
   let h = top ? TOP.map((s, i) => fresh(top.lists[i]).length ? `<div class="shelf"><h3>${s.t}</h3><div class="scroller">${fresh(top.lists[i]).map(tile).join('')}</div></div>` : '').join('')
-    : `<div class="empty" style="padding:30px 20px">${navigator.onLine ? 'Загружаю…' : 'Подборки появятся, когда будет интернет.'}</div>`;
+    : `<div class="empty" style="padding:30px 20px">${navigator.onLine ? $t('Загружаю…') : $t('Подборки появятся, когда будет интернет.')}</div>`;
   const fy = dc.fy;
-  if (fy) [['movie', 'Фильмы для тебя'], ['tv', 'Сериалы для тебя']].forEach(([t, title]) => {
+  if (fy) [['movie', $t('Фильмы для тебя')], ['tv', $t('Сериалы для тебя')]].forEach(([t, title]) => {
     const l = newerFirst(fyOrder(t, visible(fy[t]).filter(x => !db.items[uid(x.type, x.id)])));
     l.forEach(x => pool[uid(x.type, x.id)] = pool[uid(x.type, x.id)] || x);
-    if (l.length) h += `<div class="shelf"><h3>${title}</h3><p class="sub">По тому, что ты смотрел и собираешься</p><div class="scroller" data-fy="${t}">${l.map(tile).join('')}</div></div>`;
+    if (l.length) h += `<div class="shelf"><h3>${title}</h3><p class="sub">${$t('По тому, что ты смотрел и собираешься')}</p><div class="scroller" data-fy="${t}">${l.map(tile).join('')}</div></div>`;
   });
-  h += `<div class="seg" style="margin-top:28px">${['movie', 'tv'].map(t => `<button data-seg="${t}" class="${type === t ? 'on' : ''}">${t === 'movie' ? 'Фильмы' : 'Сериалы'}</button>`).join('')}</div>`;
+  h += `<div class="seg" style="margin-top:28px">${['movie', 'tv'].map(t => `<button data-seg="${t}" class="${type === t ? 'on' : ''}">${t === 'movie' ? $t('Фильмы') : $t('Сериалы')}</button>`).join('')}</div>`;
   if (cols) {
     const ok = cols.cols.map(c => ({ i: c.i, items: fresh(c.items) })).filter(c => colDef(type, c.i) && !(db.hiddenCols || []).includes(favKey(type, c.i)) && c.items.length >= (colDef(type, c.i).own ? 1 : 4));
     // Обычные коллекции (и свои) — 10 случайных, новый набор при каждом заходе; стриминги и избранные — всегда внизу
     if (!colMix[type]) colMix[type] = ok.filter(c => !colDef(type, c.i).fixed && !isFav(type, c.i)).map(c => c.i).sort(() => Math.random() - 0.5).slice(0, 10);
     const shown = colMix[type].map(i => ok.find(c => c.i === i)).filter(c => c && !isFav(type, c.i)), fix = COLLECTIONS[type].map((d, i) => ({ i, d })).filter(x => x.d.fixed).map(x => ({ i: x.i })), fav = ok.filter(c => !colDef(type, c.i).fixed && isFav(type, c.i));
-    h += `<div class="colhead"><h3>Коллекции</h3><button class="mkcol" data-mkcol="1">＋ Создать</button></div>` + shown.map(c => {
+    h += `<div class="colhead"><h3>${$t('Коллекции')}</h3><button class="mkcol" data-mkcol="1">${$t('＋ Создать')}</button></div>` + shown.map(c => {
       const def = colDef(type, c.i), n = c.items.length;
-      return `<div class="swp" data-swp="${c.i}"><div class="bg del">Удалить</div><div class="bg fav">★ В избранные</div><button class="col" data-col="${c.i}"><div class="emo">${def.e}</div><div class="ct">${esc(def.t)}</div><div class="cn">${n} ${plural(n, 'новый', 'новых', 'новых')}</div></button></div>`;
+      return `<div class="swp" data-swp="${c.i}"><div class="bg del">${$t('Удалить')}</div><div class="bg fav">${$t('★ В избранные')}</div><button class="col" data-col="${c.i}"><div class="emo">${def.e}</div><div class="ct">${esc(def.t)}</div><div class="cn">${n} ${plural(n, $t('новый'), $t('новых'), $t('новых'))}</div></button></div>`;
     }).join('');
     // Постоянные: стриминги и «Оскар» — отдельным блоком в цветах сервисов
     const fc = (b, c, attr, t, sub) => `<button class="fixc" style="--b:${b};--c:${c}" ${attr}><div class="ct">${t}</div><div class="cn">${sub}</div></button>`;
-    h += `<div class="colhead" style="margin-top:30px"><h3>Избранные подборки</h3></div><div class="fixgrid">` + fix.map(c => { const def = colDef(type, c.i); return fc(def.b, def.c, `data-col="${c.i}"`, esc(def.t), 'Весь каталог'); }).join('')
-      + (type === 'movie' ? fc('#c9a23a', '#e2b84a', 'data-oscar="1"', 'Премия Оскар', 'Победители по годам') : '')
-      + fav.map(c => { const def = colDef(type, c.i), n = c.items.length; return fc('#4f7cff', '#9db6ff', `data-col="${c.i}"`, esc(def.t), n + ' ' + plural(n, 'новый', 'новых', 'новых')); }).join('') + '</div>';
-  } else h += `<div class="empty" style="padding:30px 20px">${navigator.onLine ? 'Загружаю коллекции…' : 'Коллекции появятся, когда будет интернет.'}</div>`;
+    h += `<div class="colhead" style="margin-top:30px"><h3>${$t('Избранные подборки')}</h3></div><div class="fixgrid">` + fix.map(c => { const def = colDef(type, c.i); return fc(def.b, def.c, `data-col="${c.i}"`, esc(def.t), $t('Весь каталог')); }).join('')
+      + (type === 'movie' ? fc('#c9a23a', '#e2b84a', 'data-oscar="1"', $t('Премия Оскар'), $t('Победители по годам')) : '')
+      + fav.map(c => { const def = colDef(type, c.i), n = c.items.length; return fc('#4f7cff', '#9db6ff', `data-col="${c.i}"`, esc(def.t), n + ' ' + plural(n, $t('новый'), $t('новых'), $t('новых'))); }).join('') + '</div>';
+  } else h += `<div class="empty" style="padding:30px 20px">${navigator.onLine ? $t('Загружаю коллекции…') : $t('Коллекции появятся, когда будет интернет.')}</div>`;
   m.innerHTML = h;
   m.querySelectorAll('[data-swp]').forEach(w => swipeCol(w, type));
   // «Для тебя» листается бесконечно: у края догружаем ещё рекомендации
@@ -1675,11 +2185,11 @@ function swipeCol(w, type) {
     b.style.transform = `translateX(${dx > 0 ? 110 : -110}%)`;
     setTimeout(() => {
       const k = favKey(type, i), def = colDef(type, i);
-      if (dx < 0) { (db.favCols = db.favCols || []).push(k); toast('Добавлено в избранные подборки'); }
+      if (dx < 0) { (db.favCols = db.favCols || []).push(k); toast($t('Добавлено в избранные подборки')); }
       else if (def.own) {
         db.myCols = (db.myCols || []).filter(x => x.id !== i); db.favCols = (db.favCols || []).filter(x => x !== k);
-        const dc = db.disc && db.disc[type]; if (dc) { dc.cols = dc.cols.filter(x => x.i !== i); save('disc'); } toast('Коллекция удалена');
-      } else { (db.hiddenCols = db.hiddenCols || []).push(k); toast('Коллекция удалена'); }
+        const dc = db.disc && db.disc[type]; if (dc) { dc.cols = dc.cols.filter(x => x.i !== i); save('disc'); } toast($t('Коллекция удалена'));
+      } else { (db.hiddenCols = db.hiddenCols || []).push(k); toast($t('Коллекция удалена')); }
       save(); if (colMix[type]) colMix[type] = colMix[type].filter(x => x !== i); refreshMain();
     }, 200);
   });
@@ -1690,6 +2200,12 @@ const colDef = (type, i) => typeof i === 'string' ? (db.myCols || []).find(c => 
 const favKey = (type, i) => type + ':' + i;
 const isFav = (type, i) => (db.favCols || []).includes(favKey(type, i));
 // Разбор названия в запрос TMDB: жанры, страна, десятилетие/год, «новые»; иначе — поиск по ключевым словам
+const CGE = {
+  movie: [[/\bcomed/, 35], [/\bdrama/, 18], [/\bhorror/, 27], [/\bthriller/, 53], [/\bsci-?\s?fi|science fiction/, 878], [/\bfantas/, 14], [/\baction\b/, 28], [/\badventur/, 12], [/\banimat|\bcartoon/, 16], [/\bdetective|\bmyster/, 9648], [/\bcrime|\bgangster|\bmafia/, 80], [/\bromance|\bromantic|\blove stor/, 10749], [/\bwar\b/, 10752], [/\bhistor/, 36], [/\bdocumentar/, 99], [/\bfamily\b|\bkids\b/, 10751], [/\bwestern/, 37], [/\bmusic/, 10402]],
+  tv: [[/\bcomed|\bsitcom/, 35], [/\bdrama/, 18], [/\bsci-?\s?fi|science fiction|\bfantas/, 10765], [/\baction\b|\badventur/, 10759], [/\banimat|\bcartoon/, 16], [/\bdetective|\bmyster|\bhorror/, 9648], [/\bcrime|\bgangster|\bmafia/, 80], [/\bwar\b|\bpolitic/, 10768], [/\bdocumentar/, 99], [/\bfamily\b|\bkids\b/, 10751], [/\bwestern/, 37]],
+};
+const CCE = [[/\bamerican\b/, 'US'], [/\bbritish\b|\benglish\b/, 'GB'], [/\bfrench\b/, 'FR'], [/\bkorean\b/, 'KR'], [/\bjapanese\b/, 'JP'], [/\bitalian\b/, 'IT'], [/\bspanish\b/, 'ES'], [/\bgerman\b/, 'DE'], [/\bindian\b/, 'IN'], [/\bturkish\b/, 'TR'], [/\brussian\b/, 'RU'], [/\bukrainian\b/, 'UA'], [/\bswedish\b/, 'SE'], [/\bdanish\b/, 'DK'], [/\bnorwegian\b/, 'NO'], [/\bchinese\b/, 'CN'], [/\bcanadian\b/, 'CA'], [/\baustralian\b/, 'AU'], [/\bmexican\b/, 'MX'], [/\bbrazilian\b/, 'BR'], [/\bpolish\b/, 'PL'], [/\b(filipino|philippine)\b/, 'PH']];
+const THEMESE = [[/\bmoms?\b|\bmother/, 'mother'], [/\bdads?\b|\bfather/, 'father'], [/\bfamily\b/, 'family'], [/\bbrother|\bsister|\bsibling/, 'siblings'], [/\bschool\b|\bteen/, 'high school'], [/\bcollege\b|\bstudent/, 'college'], [/\bspace\b|\bastronaut/, 'space'], [/\baliens?\b/, 'alien'], [/\brobots?\b/, 'robot'], [/\bai\b|artificial intel/, 'artificial intelligence'], [/time travel/, 'time travel'], [/apocalyp/, 'post-apocalyptic future'], [/\bzombie/, 'zombie'], [/\bvampire/, 'vampire'], [/\bghost/, 'ghost'], [/\bwitch|\bmagic/, 'magic'], [/\bdragon/, 'dragon'], [/\bdinosaur/, 'dinosaur'], [/\bsuperhero/, 'superhero'], [/serial killer/, 'serial killer'], [/\bmafia|\bgangster/, 'mafia'], [/\bheist|\brobber/, 'heist'], [/\bprison/, 'prison'], [/\bpolice\b|\bcops?\b/, 'police'], [/\bspy\b|\bspies\b/, 'spy'], [/\blawyer|\bcourt/, 'lawyer'], [/\bdoctors?\b|\bhospital/, 'hospital'], [/\bchefs?\b|\bcooking\b|\brestaurant/, 'chef'], [/\bsports?\b/, 'sports'], [/\bfootball|\bsoccer/, 'football (soccer)'], [/\bboxing|\bboxer/, 'boxing'], [/\bracing\b|\bcars?\b/, 'car race'], [/\bdanc/, 'dance'], [/\bwedding/, 'wedding'], [/\bchristmas/, 'christmas'], [/\bfriend/, 'friendship'], [/\bdogs?\b/, 'dog'], [/\bcats?\b/, 'cat'], [/\bshark/, 'shark'], [/\bisland/, 'island'], [/\bsea\b|\bocean|\bships?\b/, 'ocean'], [/\bsurviv/, 'survival'], [/road trip/, 'road trip'], [/true stor|real (story|events)/, 'based on true story'], [/\bbooks?\b|\bnovel/, 'based on novel or book'], [/\bbusiness\b|\bmoney\b/, 'wall street'], [/\bpolitic|\bpresident/, 'politics']];
 const CG = {
   movie: [[/комед/, 35], [/драм/, 18], [/ужас|хоррор/, 27], [/триллер/, 53], [/фантаст|sci/, 878], [/фэнтез/, 14], [/боевик|экшн/, 28], [/приключ/, 12], [/мульт|анимац/, 16], [/детектив/, 9648], [/криминал|гангстер|мафи/, 80], [/мелодрам|романт|любов/, 10749], [/военн|войн/, 10752], [/истор/, 36], [/документ/, 99], [/семейн|детск/, 10751], [/вестерн/, 37], [/музык|мюзикл/, 10402]],
   tv: [[/комед|ситком/, 35], [/драм/, 18], [/фантаст|фэнтез/, 10765], [/боевик|экшн|приключ/, 10759], [/мульт|анимац/, 16], [/детектив/, 9648], [/криминал|гангстер|мафи/, 80], [/военн|войн|полит/, 10768], [/документ/, 99], [/семейн|детск/, 10751], [/вестерн/, 37], [/мистик|ужас/, 9648]],
@@ -1705,27 +2221,27 @@ const THEMES = [[/мам|матер|материн/, 'mother'], [/пап|отц|
 async function makeColDefs(text, type) {
   const q = text.toLowerCase().trim(), base = { e: '⭐', own: true, t: text[0].toUpperCase() + text.slice(1) }, out = [];
   // «похожее на сериал Теория большого взрыва» → рекомендации TMDB к этому сериалу/фильму
-  const sim = q.match(/похож\S*\s+(?:на\s+)?(?:(фильм|сериал|мульт)\S*\s+)?(.+)/);
+  const sim = EN ? q.match(/(?:similar to|\blike)\s+(?:the\s+)?(?:(movie|film|cartoon|series|show)\s+)?(.+)/) : q.match(/похож\S*\s+(?:на\s+)?(?:(фильм|сериал|мульт)\S*\s+)?(.+)/);
   if (sim) {
     const name = text.slice(text.length - sim[2].length).replace(/[«»"“”]/g, '').trim();
-    const order = sim[1] === 'сериал' ? ['tv'] : sim[1] ? ['movie'] : [type, type === 'movie' ? 'tv' : 'movie'];
+    const order = /^(сериал|series|show)$/.test(sim[1] || '') ? ['tv'] : sim[1] ? ['movie'] : [type, type === 'movie' ? 'tv' : 'movie'];
     for (const t of order) {
       const f = await api('/search/' + t, { query: name }).catch(() => ({}));
       const x = (f.results || []).sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0))[0];
-      if (x) { out.push({ ...base, type: t, e: '🔁', t: 'Похоже на «' + (x.title || x.name) + '»', path: '/' + t + '/' + x.id + '/recommendations', p: {} }); break; }
+      if (x) { out.push({ ...base, type: t, e: '🔁', t: $t('Похоже на «') + (x.title || x.name) + $t('»'), path: '/' + t + '/' + x.id + '/recommendations', p: {} }); break; }
     }
   }
-  if (/сериал/.test(q) && !sim) type = 'tv'; else if (/фильм/.test(q) && !sim) type = 'movie';
+  if (/сериал|\bseries\b|\bshows?\b/.test(q) && !sim) type = 'tv'; else if (/фильм|\bmovies?\b|\bfilms?\b/.test(q) && !sim) type = 'movie';
   const mv = type === 'movie', dk = mv ? 'primary_release_date' : 'first_air_date', p = {};
-  const g = CG[type].filter(([re]) => re.test(q)).map(([, id]) => id); if (g.length) p.with_genres = [...new Set(g)].join(',');
-  const c = CC.find(([re]) => re.test(q)); if (c) p.with_origin_country = c[1];
-  const dec = q.match(/(?:19|20)?(\d)0-?(?:х|е|ые|ых)/), yr = q.match(/\b(19\d\d|20\d\d)\b/);
+  const g = (EN ? CGE : CG)[type].filter(([re]) => re.test(q)).map(([, id]) => id); if (g.length) p.with_genres = [...new Set(g)].join(',');
+  const c = (EN ? CCE : CC).find(([re]) => re.test(q)); if (c) p.with_origin_country = c[1];
+  const dec = q.match(/(?:19|20)?(\d)0-?(?:х|е|ые|ых|'?s\b)/), yr = q.match(/\b(19\d\d|20\d\d)\b/);
   if (yr) { p[dk + '.gte'] = yr[1] + '-01-01'; p[dk + '.lte'] = yr[1] + '-12-31'; }
   else if (dec) { const d = +dec[1], y = d >= 3 ? 1900 + d * 10 : 2000 + d * 10; p[dk + '.gte'] = y + '-01-01'; p[dk + '.lte'] = (y + 9) + '-12-31'; }
-  if (/нов(ые|ое|инк)/.test(q)) { p[dk + '.gte'] = (yearNow - 1) + '-01-01'; p.sort_by = 'popularity.desc'; }
+  if (/нов(ые|ое|инк)|\bnew\b/.test(q)) { p[dk + '.gte'] = (yearNow - 1) + '-01-01'; p.sort_by = 'popularity.desc'; }
   // Темы: «мама», «космос», «ограбление»… → ключевые слова TMDB
   const kw = [];
-  for (const [re, en] of THEMES) if (re.test(q)) { const k = await api('/search/keyword', { query: en }).catch(() => ({})); (k.results || []).slice(0, 3).forEach(x => kw.push(x.id)); }
+  for (const [re, en] of EN ? THEMESE : THEMES) if (re.test(q)) { const k = await api('/search/keyword', { query: en }).catch(() => ({})); (k.results || []).slice(0, 3).forEach(x => kw.push(x.id)); }
   if (!kw.length && !Object.keys(p).length && !sim) { const k = await api('/search/keyword', { query: text }).catch(() => ({})); (k.results || []).slice(0, 5).forEach(x => kw.push(x.id)); }
   if (kw.length) { p.with_keywords = [...new Set(kw)].join('|'); p.sort_by = p.sort_by || 'popularity.desc'; }
   const disc = (vc, extra = {}) => ({ ...base, type, path: '/discover/' + type, p: { sort_by: 'vote_average.desc', 'vote_count.gte': vc, ...(g.includes(16) ? {} : { without_genres: '16' }), ...p, ...extra } });
@@ -1738,14 +2254,14 @@ async function makeColDefs(text, type) {
   return out;
 }
 async function createCollection() {
-  const type = seg.lists, word = type === 'movie' ? 'фильмов' : 'сериалов';
-  const text = await ask({ title: 'Новая коллекция ' + word, text: 'Напиши как хочешь: «американские комедии», «про маму», «похожее на сериал Теория большого взрыва», «фантастика 80-х», «про космос».', input: true, ok: 'Создать' });
+  const type = seg.lists, word = type === 'movie' ? $t('фильмов') : $t('сериалов');
+  const text = await ask({ title: $t('Новая коллекция ') + word, text: $t('Напиши как хочешь: «американские комедии», «про маму», «похожее на сериал Теория большого взрыва», «фантастика 80-х», «про космос».'), input: true, ok: $t('Создать') });
   if (!text) return;
-  if (!navigator.onLine || !db.key) return toast('Нужен интернет');
-  toast('Ищу…');
+  if (!navigator.onLine || !db.key) return toast($t('Нужен интернет'));
+  toast($t('Ищу…'));
   let def = null, items = [];
   for (const d of await makeColDefs(text, type)) { items = await loadOne(d, d.type); if (items.length) { def = { ...d, id: 'my' + Date.now() }; break; } }
-  if (!def) return toast('Ничего не нашлось. Попробуй другими словами');
+  if (!def) return toast($t('Ничего не нашлось. Попробуй другими словами'));
   (db.myCols = db.myCols || []).push(def);
   const t = def.type; db.disc = db.disc || {};
   const dc = db.disc[t] = db.disc[t] || { v: 9, day: '', cols: [] }; dc.cols.push({ i: def.id, items }); discDirty = true;
@@ -1764,23 +2280,23 @@ function newerFirst(l) {
 const fresh = l => visible(l).filter(x => !db.items[uid(x.type, x.id)]);
 function openCollection(i) {
   const type = seg.lists, def = colDef(type, i), c = ((db.disc || {})[type] || { cols: [] }).cols.find(x => x.i === i);
-  if (!c) return toast('Загрузится, когда будет интернет');
+  if (!c) return toast($t('Загрузится, когда будет интернет'));
   const L = pushLayer('page', true), el = L.el; L.drop = true;
-  const favBtn = on => `<button class="iconbtn favtop${on ? ' on' : ''}" data-fav="1">${on ? '★ В избранном' : '☆ В избранное'}</button>`;
-  el.innerHTML = closeBtn('pgx') + (def.fixed ? '' : favBtn(isFav(type, i))) + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><div class="emo">${def.e}</div><h2>${esc(def.t)}</h2><div class="s">${type === 'movie' ? 'Фильмы' : 'Сериалы'} · ${fresh(c.items).length}</div></div><div class="grid">${newerFirst(fresh(c.items)).map(tile).join('')}</div><button class="more" data-more="1" style="border:0;background:none;color:var(--muted)"></button>${def.own ? '<button class="more del" data-delcol="1">Удалить коллекцию</button>' : ''}</div>`;
+  const favBtn = on => `<button class="iconbtn favtop${on ? ' on' : ''}" data-fav="1">${on ? $t('★ В избранном') : $t('☆ В избранное')}</button>`;
+  el.innerHTML = closeBtn('pgx') + (def.fixed ? '' : favBtn(isFav(type, i))) + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><div class="emo">${def.e}</div><h2>${esc(def.t)}</h2><div class="s">${type === 'movie' ? $t('Фильмы') : $t('Сериалы')} · ${fresh(c.items).length}</div></div><div class="grid">${newerFirst(fresh(c.items)).map(tile).join('')}</div><button class="more" data-more="1" style="border:0;background:none;color:var(--muted)"></button>${def.own ? $t('<button class="more del" data-delcol="1">Удалить коллекцию</button>') : ''}</div>`;
   if (!def.fixed) {
     L.onButton = async t => {
       if (t.dataset.fav) {
         const f = db.favCols = db.favCols || [], k = favKey(type, i), on = !f.includes(k);
         if (on) f.push(k); else f.splice(f.indexOf(k), 1);
         save(); t.outerHTML = favBtn(on);
-        toast(on ? 'Добавлено в избранные подборки' : 'Убрано из избранных подборок'); colMix = {}; return;
+        toast(on ? $t('Добавлено в избранные подборки') : $t('Убрано из избранных подборок')); colMix = {}; return;
       }
       if (t.dataset.delcol) {
-        if (!await ask({ title: 'Удалить коллекцию?', text: `«${def.t}» пропадёт из подборок.`, ok: 'Удалить', danger: true })) return;
+        if (!await ask({ title: $t('Удалить коллекцию?'), text: `${$t('«')}${def.t}${$t('» пропадёт из подборок.')}`, ok: $t('Удалить'), danger: true })) return;
         db.myCols = (db.myCols || []).filter(x => x.id !== i); db.favCols = (db.favCols || []).filter(k => k !== favKey(type, i));
         const dc = db.disc && db.disc[type]; if (dc) { dc.cols = dc.cols.filter(x => x.i !== i); save('disc'); }
-        save(); popLayer(L); toast('Коллекция удалена');
+        save(); popLayer(L); toast($t('Коллекция удалена'));
       }
     };
   }
@@ -1790,8 +2306,8 @@ function openCollection(i) {
   const t = el.querySelector('[data-more]'); t.disabled = true; t.textContent = '';
   const more = async () => {
     if (busy || end || !el.isConnected || el.scrollTop + el.clientHeight < el.scrollHeight - 900) return;
-    if (!navigator.onLine || !db.key) { t.textContent = 'Остальное — когда будет интернет'; return; }
-    busy = true; t.textContent = 'Загружаю…';
+    if (!navigator.onLine || !db.key) { t.textContent = $t('Остальное — когда будет интернет'); return; }
+    busy = true; t.textContent = $t('Загружаю…');
     try {
       const d = await api(def.path, { ...def.p, page: ++page });
       const have = new Set([...el.querySelectorAll('.tile[data-open]')].map(b => b.dataset.open));
@@ -1812,32 +2328,32 @@ const noise = x => (x.genre_ids || []).some(g => [10767, 10763, 10764, 10762].in
 let oscarYear = null, oscarData = null;
 // Загружаем один раз; индекс: id фильма → { год церемонии, номинации-победы }
 const oscarLoad = () => oscarData || (oscarData = fetch('oscars.json').then(r => r.json()).then(d => { d.byId = {}; for (const [y, m] of Object.entries(d.years)) for (const [id, cs] of Object.entries(m)) if (cs.length) d.byId[id] = { y, cs }; return d; }).catch(() => { oscarData = null; throw new Error('osc'); }));
-const oscName = t => /^Лучш/.test(t) ? 'За ' + t[0].toLowerCase() + t.slice(1) : t;
+const oscName = (t, k) => EN ? OSCEN[k] || t : /^Лучш/.test(t) ? 'За ' + t[0].toLowerCase() + t.slice(1) : t;
 function oscarBlock(it) {
   const d = oscarData && oscarData.byId && it.type === 'movie' && oscarData.byId[it.id];
   if (!d) return '';
-  return `<div class="sec">Премия Оскар · ${d.y} · ${d.cs.length} ${plural(d.cs.length, 'победа', 'победы', 'побед')}</div><ul class="oscl">${d.cs.map(c => `<li>${OSC}<span>${esc(oscName(oscarData.cats[c] || ''))}</span></li>`).join('')}</ul>`;
+  return `<div class="sec">${$t('Премия Оскар ·')} ${d.y} · ${d.cs.length} ${plural(d.cs.length, $t('победа'), $t('победы'), $t('побед'))}</div><ul class="oscl">${d.cs.map(c => `<li>${OSC}<span>${esc(oscName(oscarData.cats[c] || '', c))}</span></li>`).join('')}</ul>`;
 }
 oscarLoad().then(d => { oscarData = d; }).catch(() => {});
 const OSC = '<svg viewBox="0 0 7 16"><circle cx="3.5" cy="2" r="1.8"/><path d="M2 4.3h3l-.4 7H2.4z"/><rect x="0.6" y="12" width="5.8" height="4" rx=".6"/></svg>';
-const oscTile = (x, n) => n ? tile(x).replace('<div class="poster">', `<div class="poster"><span class="osc" title="${n} ${plural(n, '«Оскар»', '«Оскара»', '«Оскаров»')}">${OSC.repeat(n)}</span>`) : tile(x);
+const oscTile = (x, n) => n ? tile(x).replace('<div class="poster">', `<div class="poster"><span class="osc" title="${n} ${plural(n, $t('«Оскар»'), $t('«Оскара»'), $t('«Оскаров»'))}">${OSC.repeat(n)}</span>`) : tile(x);
 async function openOscar() {
   const L = pushLayer('page', true), el = L.el; L.drop = true; // отмеченное сразу пропадает, как в других подборках
-  el.innerHTML = closeBtn('pgx') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><div class="emo">🏆</div><h2>Премия Оскар</h2><div class="s">Загружаю…</div></div><div id="osc"></div></div>`;
+  el.innerHTML = closeBtn('pgx') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><div class="emo">🏆</div><h2>${$t('Премия Оскар')}</h2><div class="s">${$t('Загружаю…')}</div></div><div id="osc"></div></div>`;
   let data;
-  try { data = (await oscarLoad()).years; } catch { el.querySelector('.pagehead .s').textContent = 'Не удалось загрузить список премий'; return; }
+  try { data = (await oscarLoad()).years; } catch { el.querySelector('.pagehead .s').textContent = $t('Не удалось загрузить список премий'); return; }
   const years = Object.keys(data).filter(y => Object.values(data[y]).some(n => n.length)).sort((a, b) => b - a);
   if (!oscarYear || !data[oscarYear]) oscarYear = years[0];
   const show = async () => {
     const y = oscarYear, ids = Object.entries(data[y]).map(([id, cs]) => [id, cs.length]).sort((a, b) => b[1] - a[1]);
-    el.querySelector('.pagehead .s').textContent = `Церемония ${y} · фильмы ${y - 1} года`;
+    el.querySelector('.pagehead .s').textContent = `${$t('Церемония')} ${y} ${$t('· фильмы')} ${y - 1} ${$t('года')}`;
     const box = el.querySelector('#osc');
     const bar = `<div class="years">${years.map(v => `<button data-oy="${v}" class="${v === y ? 'on' : ''}">${v}</button>`).join('')}</div>`;
     // Карточки года храним, чтобы работало без интернета
     db.disc = db.disc || {}; const cache = db.disc.osc = db.disc.osc || {};
     if (!cache[y]) {
-      if (!navigator.onLine || !db.key) { box.innerHTML = bar + `<div class="empty">Этот год откроется, когда будет интернет.</div>`; return; }
-      box.innerHTML = bar + `<div class="empty">Загружаю…</div>`;
+      if (!navigator.onLine || !db.key) { box.innerHTML = bar + `<div class="empty">${$t('Этот год откроется, когда будет интернет.')}</div>`; return; }
+      box.innerHTML = bar + `<div class="empty">${$t('Загружаю…')}</div>`;
       const got = await Promise.all(ids.map(([id]) => api('/movie/' + id).then(d => fromApi(d, 'movie')).catch(() => null)));
       cache[y] = got.filter(Boolean); save('disc');
       if (oscarYear !== y) return;
@@ -1845,8 +2361,8 @@ async function openOscar() {
     cache[y].forEach(x => pool[uid(x.type, x.id)] = pool[uid(x.type, x.id)] || x);
     const win = Object.fromEntries(ids), list = fresh(cache[y]).sort((a, b) => (win[b.id] || 0) - (win[a.id] || 0));
     const w = list.filter(x => win[x.id]), nom = list.filter(x => !win[x.id]);
-    box.innerHTML = bar + (w.length ? `<div class="sec">Победители</div><div class="grid">${w.map(x => oscTile(x, win[x.id])).join('')}</div>` : '')
-      + (nom.length ? `<div class="sec">Номинанты</div><div class="grid">${nom.map(x => tile(x)).join('')}</div>` : '');
+    box.innerHTML = bar + (w.length ? `<div class="sec">${$t('Победители')}</div><div class="grid">${w.map(x => oscTile(x, win[x.id])).join('')}</div>` : '')
+      + (nom.length ? `<div class="sec">${$t('Номинанты')}</div><div class="grid">${nom.map(x => tile(x)).join('')}</div>` : '');
     const on = box.querySelector('.years .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
   };
   L.onButton = t => { if (t.dataset.oy) { oscarYear = t.dataset.oy; show(); } };
@@ -1900,20 +2416,20 @@ async function openItem(id) {
   if (!base) return;
   cur = db.items[id] || { ...base }; openSeason = null;
   const L = pushLayer('item'); L.it = cur; swipeSide(L.el, () => popLayer(L)); renderSheet();
-  if ((!cur.details || cur.dv !== DV) && navigator.onLine && db.key) {
+  if ((!cur.details || cur.dv !== DV || (EN && needEn(cur))) && navigator.onLine && db.key) {
     const it = cur;
-    try { await loadDetails(it); if (db.items[id]) save(); if (cur === it) renderSheet(); } catch {}
+    try { if (!it.details || it.dv !== DV) await loadDetails(it); else await loadEn(it); if (db.items[id]) save(); if (cur === it) renderSheet(); } catch {}
   }
 }
 const initials = n => n.split(' ').map(w => w[0]).slice(0, 2).join('');
-function people(list) {
-  return `<div class="people">${list.map(p => `<button class="person" data-pid="${p.id || ''}" data-pname="${esc(p.name)}"><div class="face">${esc(initials(p.name))}${p.photo ? `<img src="${IMG}w185${p.photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="n">${esc(p.name)}</div><div class="r">${esc(p.role)}</div></button>`).join('')}</div>`;
+function people(list, it = {}) {
+  return `<div class="people">${list.map(p => `<button class="person" data-pid="${p.id || ''}" data-pname="${esc(pn(p, it))}"><div class="face">${esc(initials(pn(p, it)))}${p.photo ? `<img src="${IMG}w185${p.photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="n">${esc(pn(p, it))}</div><div class="r">${esc($t(p.role))}</div></button>`).join('')}</div>`;
 }
 // ---------- Похожие ----------
 async function openSimilar(it) {
-  const L = pushLayer('person', true), el = L.el, word = it.type === 'movie' ? 'фильмы' : 'сериалы'; L.drop = true;
-  const head = `<div class="pagehead"><h2>Похожие ${word}</h2><div class="s">на «${esc(it.title)}»</div></div>`;
-  el.innerHTML = closeBtn('px') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)">${head}<div class="empty">${navigator.onLine && db.key ? 'Загружаю…' : 'Похожие откроются, когда будет интернет.'}</div></div>`;
+  const L = pushLayer('person', true), el = L.el, word = it.type === 'movie' ? $t('фильмы') : $t('сериалы'); L.drop = true;
+  const head = `<div class="pagehead"><h2>${$t('Похожие')} ${word}</h2><div class="s">${$t('на «')}${esc(ti(it))}${$t('»')}</div></div>`;
+  el.innerHTML = closeBtn('px') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)">${head}<div class="empty">${navigator.onLine && db.key ? $t('Загружаю…') : $t('Похожие откроются, когда будет интернет.')}</div></div>`;
   if (!navigator.onLine || !db.key) return;
   try {
     // Рекомендации TMDB точнее; если их мало — добираем из «похожих»
@@ -1921,14 +2437,14 @@ async function openSimilar(it) {
     const seen = new Set([uid(it.type, it.id)]), list = [];
     for (const x of [...rec.results, ...sim.results]) { const y = fromApi(x, it.type), k = uid(y.type, y.id); if (!seen.has(k)) { seen.add(k); list.push(y); } }
     const vis = newerFirst(fresh(list).slice(0, 30));
-    el.querySelector('.body').innerHTML = head + (vis.length ? `<div class="grid">${vis.map(tile).join('')}</div>` : `<div class="empty">Похожих не нашлось.</div>`);
+    el.querySelector('.body').innerHTML = head + (vis.length ? `<div class="grid">${vis.map(tile).join('')}</div>` : `<div class="empty">${$t('Похожих не нашлось.')}</div>`);
   } catch (e) { el.querySelector('.body').innerHTML = head + `<div class="empty">${errText(e)}</div>`; }
 }
 
 // ---------- Страница актёра / члена съёмочной группы ----------
 async function openPerson(id, name) {
   const L = pushLayer('person', true), el = L.el;
-  el.innerHTML = closeBtn('px') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="empty">${navigator.onLine && db.key ? 'Загружаю…' : 'Фильмография откроется, когда будет интернет.'}</div></div>`;
+  el.innerHTML = closeBtn('px') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="empty">${navigator.onLine && db.key ? $t('Загружаю…') : $t('Фильмография откроется, когда будет интернет.')}</div></div>`;
   if (!navigator.onLine || !db.key) return;
   try {
     if (!id) { const f = await api('/search/person', { query: name }); id = f.results && f.results[0] && f.results[0].id; if (!id) throw new Error('nf'); }
@@ -1948,40 +2464,40 @@ async function openPerson(id, name) {
     // Сначала то, что не видел (до 60 самых известных), потом — всё уже просмотренное, за линией
     const part = t => { const l = all.filter(x => x.it.type === t).map(x => x.it); return { u: l.filter(i => !seenIt(i)).slice(0, 60), s: l.filter(seenIt) }; };
     // Просмотренное — в зелёной рамке, как «Начал смотреть» в «Посмотрю»
-    const grid = g => (g.u.length ? `<div class="grid">${g.u.map(tile).join('')}</div>` : '') + (g.s.length ? `<div class="seenbox"><div class="seenline"><span>Уже видел</span></div><div class="grid">${g.s.map(seenTile).join('')}</div></div>` : '');
-    const dept = { Acting: 'Актёр', Directing: 'Режиссёр', Writing: 'Сценарист', Production: 'Продюсер', Sound: 'Композитор', Camera: 'Оператор' }[d.known_for_department] || '';
-    const born = d.birthday ? 'род. ' + fmtDate(d.birthday) : '';
+    const grid = g => (g.u.length ? `<div class="grid">${g.u.map(tile).join('')}</div>` : '') + (g.s.length ? `<div class="seenbox"><div class="seenline"><span>${$t('Уже видел')}</span></div><div class="grid">${g.s.map(seenTile).join('')}</div></div>` : '');
+    const dept = { Acting: $t('Актёр'), Directing: $t('Режиссёр'), Writing: $t('Сценарист'), Production: $t('Продюсер'), Sound: $t('Композитор'), Camera: $t('Оператор') }[d.known_for_department] || '';
+    const born = d.birthday ? $t('род. ') + fmtDate(d.birthday) : '';
     const has = g => g.u.length + g.s.length;
     // Рисуем заново при возврате из карточки — отмеченное сразу уходит в «Уже видел»
     const draw = () => { const mv = part('movie'), tv = part('tv');
     el.innerHTML = closeBtn('px') + `<div class="hero"><div class="face big">${esc(initials(d.name || name))}${d.profile_path ? `<img src="${IMG}w342${d.profile_path}" alt="" onerror="this.remove()">` : ''}</div><h2>${esc(d.name || name)}</h2><div class="s">${[dept, born].filter(Boolean).join(' · ')}</div></div>
-    <div class="body">${has(mv) ? `<div class="psec"><h3>🎬 Фильмы<span class="cnt">${cnt('movie')}</span></h3>${grid(mv)}</div>` : ''}${has(tv) ? `<div class="psec"><h3>📺 Сериалы<span class="cnt">${cnt('tv')}</span></h3>${grid(tv)}</div>` : ''}${!has(mv) && !has(tv) ? '<div class="empty">Ничего не нашлось.</div>' : ''}</div>`; };
+    <div class="body">${has(mv) ? `<div class="psec"><h3>${$t('🎬 Фильмы')}<span class="cnt">${cnt('movie')}</span></h3>${grid(mv)}</div>` : ''}${has(tv) ? `<div class="psec"><h3>${$t('📺 Сериалы')}<span class="cnt">${cnt('tv')}</span></h3>${grid(tv)}</div>` : ''}${!has(mv) && !has(tv) ? $t('<div class="empty">Ничего не нашлось.</div>') : ''}</div>`; };
     draw(); L.redraw = () => { const y = el.scrollTop; draw(); el.scrollTop = y; };
-  } catch (e) { el.querySelector('.body').innerHTML = `<div class="empty">${e.message === 'nf' ? 'Не нашёл этого человека в TMDB.' : errText(e)}</div>`; }
+  } catch (e) { el.querySelector('.body').innerHTML = `<div class="empty">${e.message === 'nf' ? $t('Не нашёл этого человека в TMDB.') : errText(e)}</div>`; }
 }
 // «Видел»: фильм или сериал просмотрен, либо сериал уже начат
 const seenIt = i => { const o = db.items[uid(i.type, i.id)]; return !!o && (o.status === 'watched' || o.status === 'watching'); };
 // Две зелёные галочки, как в Телеграме, — в правом верхнем углу постера (вместо точки статуса)
-const CHECKS = '<span class="seen2" aria-label="Уже видел"><svg viewBox="0 0 24 16"><path d="M1.5 8.5l4 4 8-9M9.5 12.5l1 1 11-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const CHECKS = $t('<span class="seen2" aria-label="Уже видел"><svg viewBox="0 0 24 16"><path d="M1.5 8.5l4 4 8-9M9.5 12.5l1 1 11-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>');
 const seenTile = x => tile(x).replace(/<i class="dot[^"]*"><\/i>/, '').replace('<div class="poster">', '<div class="poster">' + CHECKS);
-const closeBtn = id => `<button class="iconbtn close" id="${id}" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+const closeBtn = id => `<button class="iconbtn close" id="${id}" aria-label="${$t('Закрыть')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
 // Есть русский трейлер — открываем его; нет — поиск YouTube на русском
-const trailerUrl = it => it.yt ? 'https://www.youtube.com/watch?v=' + it.yt
-  : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(it.title + ' ' + (it.year || '') + (it.type === 'tv' ? ' сериал' : '') + ' трейлер на русском');
+const trailerUrl = it => (EN ? enOf(it).yt : it.yt) ? 'https://www.youtube.com/watch?v=' + (EN ? enOf(it).yt : it.yt)
+  : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ti(it) + ' ' + (it.year || '') + (it.type === 'tv' ? $t(' сериал') : '') + $t(' трейлер на русском'));
 function renderSheet() {
   const L = [...stack].reverse().find(l => l.kind === 'item' && l.it === cur); if (!L) return;
   L.openSeason = openSeason;
-  const it = cur, own = !!db.items[uid(it.type, it.id)], p = poster(it.poster);
+  const it = cur, own = !!db.items[uid(it.type, it.id)], p = poster(po(it));
   const loading = !it.details && navigator.onLine && db.key;
   const na = airedSeasons(it).length;
-  const meta = [it.year, it.type === 'tv' ? 'сериал' : 'фильм', it.type === 'tv' && it.seasons ? na + ' ' + plural(na, 'сезон', 'сезона', 'сезонов') : it.runtime ? Math.floor(it.runtime / 60) + ' ч ' + it.runtime % 60 + ' мин' : ''].filter(Boolean).join(' · ');
-  let h = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="hero">${p ? `<i class="bd" style="background-image:url('${esc(p)}')"></i>` : ''}<div class="poster">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : esc(it.title)}<a class="play" href="${trailerUrl(it)}" target="_blank" rel="noopener" aria-label="Трейлер на YouTube"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a></div><h2>${esc(it.title)}</h2><div class="s">${meta}</div>${(st => st ? `<div class="status ${st.c}">${dot(st)}${st.t}</div>` : '')(tvState(it) || movieState(it))}</div>
-  <div class="body"><div class="btns"><button data-st="want" class="${it.status === 'want' || it.status === 'watching' ? 'on' : ''}">${it.status === 'watching' ? 'Смотрю' : 'Посмотрю'}</button><button data-st="watched" class="${it.status === 'watched' ? 'on' : ''}">Просмотрено</button></div>`;
+  const meta = [it.year, it.type === 'tv' ? $t('сериал') : $t('фильм'), it.type === 'tv' && it.seasons ? na + ' ' + plural(na, $t('сезон'), $t('сезона'), $t('сезонов')) : it.runtime ? Math.floor(it.runtime / 60) + $t(' ч ') + it.runtime % 60 + $t(' мин') : ''].filter(Boolean).join(' · ');
+  let h = `<button class="iconbtn close" id="x" aria-label="${$t('Закрыть')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="hero">${p ? `<i class="bd" style="background-image:url('${esc(p)}')"></i>` : ''}<div class="poster">${p ? `<img src="${p}" alt="" onerror="this.remove()">` : esc(ti(it))}<a class="play" href="${trailerUrl(it)}" target="_blank" rel="noopener" aria-label="${$t('Трейлер на YouTube')}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></a></div><h2>${esc(ti(it))}</h2><div class="s">${meta}</div>${(st => st ? `<div class="status ${st.c}">${dot(st)}${st.t}</div>` : '')(tvState(it) || movieState(it))}</div>
+  <div class="body"><div class="btns"><button data-st="want" class="${it.status === 'want' || it.status === 'watching' ? 'on' : ''}">${it.status === 'watching' ? $t('Смотрю') : $t('Посмотрю')}</button><button data-st="watched" class="${it.status === 'watched' ? 'on' : ''}">${$t('Просмотрено')}</button></div>`;
   if (own && !db.hideFolders && !db.hideCardShelf) h += itemShelf(it); // прячется в настройках, сами подборки не меняются
   if (it.type === 'tv') {
-    h += `<div class="sec">Сезоны</div>`;
-    if (!it.seasons) h += `<p class="hint">${loading ? 'Загружаю сезоны…' : !db.key ? 'Сезоны появятся, когда добавишь ключ TMDB в настройках.' : 'Сезоны загрузятся, когда появится интернет.'}</p>`;
+    h += '<div class="sgap"></div>'; // без заголовка — по просьбе Андрея
+    if (!it.seasons) h += `<p class="hint">${loading ? $t('Загружаю сезоны…') : !db.key ? $t('Сезоны появятся, когда добавишь ключ TMDB в настройках.') : $t('Сезоны загрузятся, когда появится интернет.')}</p>`;
     else h += it.seasons.map(s => {
       const seen = (it.seen || {})[s.n] || [], y = s.date ? ' <small>· ' + s.date.slice(0, 4) + '</small>' : '';
       const open = openSeason === s.n ? ' open' : '', eps = (it.eps || {})[s.n];
@@ -1989,29 +2505,29 @@ function renderSheet() {
         // Дата первой серии точнее даты сезона — берём её, чтобы совпадало со строкой статуса
         const sd = it.next && it.next.s === s.n && it.next.e === 1 ? it.next.date : (eps && eps[0] && eps[0].d) || s.date;
         const cnt = eps ? eps.length : s.count;
-        return `<div class="season soon${open}"><button class="head" data-season="${s.n}"><b>Сезон ${s.n}</b><span>${cnt ? cnt + ' ' + plural(cnt, 'серия', 'серии', 'серий') + ' · ' : ''}${sd ? 'с ' + fmtDate(sd) : 'дата не объявлена'}</span></button><div class="eps">${epsHtml(it, s, seen)}</div></div>`;
+        return `<div class="season soon${open}"><button class="head" data-season="${s.n}"><b>${$t('Сезон')} ${s.n}</b><span>${cnt ? cnt + ' ' + plural(cnt, $t('серия'), $t('серии'), $t('серий')) + ' · ' : ''}${sd ? $t('с ') + fmtDate(sd) : $t('дата не объявлена')}</span></button><div class="eps">${epsHtml(it, s, seen)}</div></div>`;
       }
       const ac = airedCount(it, s);
-      return `<div class="season${open}"><button class="head" data-season="${s.n}"><b>Сезон ${s.n}${y}</b><span>${seen.length} из ${ac}${ac < s.count ? ' · ещё ' + (s.count - ac) : ''}</span></button><div class="eps">${epsHtml(it, s, seen)}${ac ? `<button class="all" data-all="${s.n}">${seen.length >= ac ? 'Снять отметки' : 'Отметить весь сезон'}</button>` : ''}</div></div>`;
+      return `<div class="season${open}"><button class="head" data-season="${s.n}"><b>${$t('Сезон')} ${s.n}${y}</b><span>${seen.length} ${$t('из')} ${ac}${ac < s.count ? $t(' · ещё ') + (s.count - ac) : ''}</span></button><div class="eps">${epsHtml(it, s, seen)}${ac ? `<button class="all" data-all="${s.n}">${seen.length >= ac ? $t('Снять отметки') : $t('Отметить весь сезон')}</button>` : ''}</div></div>`;
     }).join('');
   }
-  if (it.overview) h += `<div class="sec">Описание</div><p class="ov">${esc(it.overview)}</p>`;
-  if ((it.studios || []).length || (it.countries || []).length) h += `<div class="sec">${(it.studios || []).length ? (studiosShown(it).length > 1 ? 'Студии и страна' : 'Студия и страна') : 'Страна'}</div><p class="made">${studiosShown(it).map(st => st.l ? `<span class="logo"><img src="${IMG}w185${st.l}" alt="${esc(st.n)}" onerror="this.parentNode.outerHTML='<b>'+this.alt+'</b>'"></span>` : `<b>${esc(st.n)}</b>`).join('')}${(it.countries || []).length ? `<span>${esc(it.countries.join(', '))}</span>` : ''}</p>`;
+  if (ovw(it)) h += `<div class="sec">${$t('Описание')}</div><p class="ov">${esc(ovw(it))}</p>`;
+  if ((it.studios || []).length || (it.countries || []).length) h += `<div class="sec">${(it.studios || []).length ? (studiosShown(it).length > 1 ? $t('Студии и страна') : $t('Студия и страна')) : $t('Страна')}</div><p class="made">${studiosShown(it).map(st => st.l ? `<span class="logo"><img src="${IMG}w185${st.l}" alt="${esc(st.n)}" onerror="this.parentNode.outerHTML='<b>'+this.alt+'</b>'"></span>` : `<b>${esc(st.n)}</b>`).join('')}${ctrs(it).length ? `<span>${esc(ctrs(it).join(', '))}</span>` : ''}</p>`;
   h += oscarBlock(it);
-  if (it.genres && it.genres.length) h += `<div class="sec">Жанры</div><div class="chips">${it.genres.map(g => `<span>${esc(g[0].toUpperCase() + g.slice(1))}</span>`).join('')}</div>`;
-  if (it.cast && it.cast.length) h += `<div class="sec">Актёры</div>${people(it.cast)}`;
-  if (it.crew && it.crew.length) h += `<div class="sec">Съёмочная группа</div>${people(it.crew)}`;
-  if (loading && it.type === 'movie') h += `<p class="hint" style="margin-top:20px">Загружаю жанры и актёров…</p>`;
-  h += `<div class="bottom2"><button class="hide" id="hide">${hiddenMine(it) ? 'Вернуть из спрятанных' : 'Спрятать'}</button><button class="hide sim" id="similar">Похожие</button></div>`;
+  if (gens(it).length) h += `<div class="sec">${$t('Жанры')}</div><div class="chips">${gens(it).map(g => `<span>${esc(g[0].toUpperCase() + g.slice(1))}</span>`).join('')}</div>`;
+  if (it.cast && it.cast.length) h += `<div class="sec">${$t('Актёры')}</div>${people(it.cast, it)}`;
+  if (it.crew && it.crew.length) h += `<div class="sec">${$t('Съёмочная группа')}</div>${people(it.crew, it)}`;
+  if (loading && it.type === 'movie') h += `<p class="hint" style="margin-top:20px">${$t('Загружаю жанры и актёров…')}</p>`;
+  h += `<div class="bottom2"><button class="hide" id="hide">${hiddenMine(it) ? $t('Вернуть из спрятанных') : $t('Спрятать')}</button><button class="hide sim" id="similar">${$t('Похожие')}</button></div>`;
   const was = L.el.querySelector('.mine .folders'), wx = was ? was.scrollLeft : 0;
   const y = L.el.scrollTop; L.el.innerHTML = h + '</div>'; L.el.scrollTop = y;
   const now = L.el.querySelector('.mine .folders'); if (now && wx) now.scrollLeft = wx;
 }
-const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+const plural = (n, a, b, c) => EN ? (n === 1 ? a : c) : n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
 function keep(it) {
   const id = uid(it.type, it.id);
   const own = db.items[id];
-  if (!own) { it.addedAt = Date.now(); db.items[id] = it; cachePoster(it.poster); }
+  if (!own) { it.addedAt = Date.now(); db.items[id] = it; cachePoster(it.poster); if (EN) cachePoster(po(it)); }
   // Та же карточка могла быть открыта дважды (карточка → актёр → она же) — отметка идёт в запись из списка, а не в её копию
   else if (own !== it) Object.assign(own, it, { addedAt: own.addedAt });
   // Добавил сам — значит, больше не спрятано, иначе в списке его не видно
@@ -2032,20 +2548,20 @@ function relink(id) {
 // Повторное нажатие на выбранную кнопку убирает из списков
 function removeItem(it) {
   const id = uid(it.type, it.id);
-  dropPoster(it.poster); delete db.items[id];
+  dropPoster(it); delete db.items[id];
   (db.folders || []).forEach(f => { const i = f.items.indexOf(id); if (i >= 0) f.items.splice(i, 1); });
   save();
   // Карточка остаётся открытой — можно сразу добавить обратно
   cur = { ...it, status: undefined, seen: {}, rating: undefined }; delete cur.addedAt;
   // Окно карточки помнит прежний объект — переводим его на новый, иначе кнопка «Посмотрю» не погаснет
   stack.forEach(l => { if (l.it === it) l.it = cur; });
-  renderSheet(); toast('Убрано из списков');
+  renderSheet(); toast($t('Убрано из списков'));
 }
 function setStatus(st) {
   const it = cur;
   const active = it.status === st || (st === 'want' && it.status === 'watching');
   if (active && db.items[uid(it.type, it.id)]) {
-    if (seenCount(it)) ask({ title: 'Убрать из списков?', text: `Отметки серий «${it.title}» тоже удалятся.`, ok: 'Убрать', danger: true }).then(yes => { if (yes && cur === it) removeItem(it); });
+    if (seenCount(it)) ask({ title: $t('Убрать из списков?'), text: `${$t('Отметки серий «')}${ti(it)}${$t('» тоже удалятся.')}`, ok: $t('Убрать'), danger: true }).then(yes => { if (yes && cur === it) removeItem(it); });
     else removeItem(it);
     return;
   }
@@ -2055,7 +2571,7 @@ function setStatus(st) {
     if (it.type === 'tv' && it.seasons) { it.seen = {}; airedSeasons(it).forEach(s => it.seen[s.n] = Array.from({ length: airedCount(it, s) }, (_, i) => i + 1)); }
   }
   if (st === 'want' && it.type === 'tv') it.seen = {};
-  keep(it); renderSheet(); toast(st === 'want' ? 'Добавлено в «Посмотрю»' : 'Отмечено как просмотренное');
+  keep(it); renderSheet(); toast(st === 'want' ? $t('Добавлено в «Посмотрю»') : $t('Отмечено как просмотренное'));
 }
 function toggleEp(it, s, e) {
   it.seen = it.seen || {}; const a = it.seen[s] = it.seen[s] || [];
@@ -2069,7 +2585,7 @@ function toggleEp(it, s, e) {
 function stats() {
   let movieMin = 0, showMin = 0, movies = 0, eps = 0, approx = false;
   const actors = {}, makers = {};
-  const add = (map, p, it) => { const k = p.id || p.name; (map[k] = map[k] || { ...p, n: 0, seen: new Set() }); if (!map[k].seen.has(uid(it.type, it.id))) { map[k].seen.add(uid(it.type, it.id)); map[k].n++; } };
+  const add = (map, p, it) => { const k = p.id || p.name; (map[k] = map[k] || { ...p, name: pn(p, it), n: 0, seen: new Set() }); if (!map[k].seen.has(uid(it.type, it.id))) { map[k].seen.add(uid(it.type, it.id)); map[k].n++; } };
   for (const it of Object.values(db.items)) {
     if (hiddenMine(it)) continue;
     if (it.type === 'movie') {
@@ -2109,64 +2625,66 @@ const chev = '<span class="chev">›</span>';
 const setSw = (attr, on, ic, t, sub) => `<button class="srow${on ? ' on' : ''}" ${attr} role="switch" aria-checked="${!!on}">${setIc(ic)}<span>${t}${sub ? `<small>${sub}</small>` : ''}</span><i class="sw ${on ? 'on' : ''}"></i></button>`;
 function statsHtml() {
   const st = stats(), total = st.movieMin + st.showMin;
-  const hm = m => Math.floor(m / 60).toLocaleString('ru') + ' ч' + (m % 60 ? ' ' + m % 60 + ' мин' : '');
-  const fmtN = (n, a, b, c) => n.toLocaleString('ru') + ' ' + plural(n, a, b, c);
-  if (!st.movies && !st.eps) return `<div class="card"><p style="margin:0">Статистика появится, когда отметишь просмотренные фильмы или серии.</p></div>`;
-  const ppl = list => people(list.map(p => ({ ...p, role: fmtN(p.n, 'просмотр', 'просмотра', 'просмотров') })));
+  const hm = m => Math.floor(m / 60).toLocaleString(LOC) + $t(' ч') + (m % 60 ? ' ' + m % 60 + $t(' мин') : '');
+  const fmtN = (n, a, b, c) => n.toLocaleString(LOC) + ' ' + plural(n, a, b, c);
+  if (!st.movies && !st.eps) return `<div class="card"><p style="margin:0">${$t('Статистика появится, когда отметишь просмотренные фильмы или серии.')}</p></div>`;
+  const ppl = list => people(list.map(p => ({ ...p, role: fmtN(p.n, $t('просмотр'), $t('просмотра'), $t('просмотров')) })));
   const faces = [...st.actors, ...st.makers], part = total ? Math.round(st.movieMin / total * 100) : 0;
-  const cell = (n, w, m, c) => `<div class="${c}"><b>${n.toLocaleString('ru')}</b><span>${w}<small>${hm(m)}</small></span></div>`;
-  return `<div class="ticket"><div class="top"><p>Просмотрено${st.approx ? ' · примерно' : ''}</p>
-    <div class="big">${Math.round(total / 60).toLocaleString('ru')}<span>${plural(Math.round(total / 60), 'час', 'часа', 'часов')}</span></div>
-    <div class="sub">${(total / 1440).toFixed(1).replace('.', ',')} суток перед экраном</div></div>
+  const cell = (n, w, m, c) => `<div class="${c}"><b>${n.toLocaleString(LOC)}</b><span>${w}<small>${hm(m)}</small></span></div>`;
+  return `<div class="ticket"><div class="top"><p>${$t('Просмотрено')}${st.approx ? $t(' · примерно') : ''}</p>
+    <div class="big">${Math.round(total / 60).toLocaleString(LOC)}<span>${plural(Math.round(total / 60), $t('час'), $t('часа'), $t('часов'))}</span></div>
+    <div class="sub">${(total / 1440).toFixed(1).replace('.', EN ? '.' : ',')} ${$t('суток перед экраном')}</div></div>
     <div class="cut"></div>
-    <div class="low"><div class="share"><i style="width:${part}%"></i></div><div class="sgrid">${cell(st.movies, plural(st.movies, 'фильм', 'фильма', 'фильмов'), st.movieMin, 'mv')}${cell(st.eps, plural(st.eps, 'серия', 'серии', 'серий'), st.showMin, 'tv')}</div></div></div>
-    ${faces.length ? `<div class="set stats"><details class="ctry" data-d="p"><summary>${setIc('star')}<span>Любимые актёры и режиссёры<small>${esc(faces.slice(0, 2).map(p => p.name).join(', '))}${faces.length > 2 ? ' и другие' : ''}</small></span>${chev}</summary>${st.actors.length ? `<div class="sec">Актёры</div>${ppl(st.actors)}` : ''}${st.makers.length ? `<div class="sec">Режиссёры и создатели</div>${ppl(st.makers)}` : ''}</details></div>` : `<p class="note">Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.</p>`}`;
+    <div class="low"><div class="share"><i style="width:${part}%"></i></div><div class="sgrid">${cell(st.movies, plural(st.movies, $t('фильм'), $t('фильма'), $t('фильмов')), st.movieMin, 'mv')}${cell(st.eps, plural(st.eps, $t('серия'), $t('серии'), $t('серий')), st.showMin, 'tv')}</div></div></div>
+    ${faces.length ? `<div class="set stats"><details class="ctry" data-d="p"><summary>${setIc('star')}<span>${$t('Любимые актёры и режиссёры')}</span>${chev}</summary>${st.actors.length ? `<div class="sec">${$t('Актёры')}</div>${ppl(st.actors)}` : ''}${st.makers.length ? `<div class="sec">${$t('Режиссёры и создатели')}</div>${ppl(st.makers)}` : ''}</details></div>` : `<p class="note">${$t('Любимые актёры и режиссёры появятся, когда кто-то встретится хотя бы в двух просмотренных фильмах или сериалах.')}</p>`}`;
 }
 // Спрятанные — отдельный экран: постеры, поиск по названию, «Вернуть»
 function openHidden() {
   const L = pushLayer('hidden', true), el = L.el; let q = '';
   const items = () => Object.values(db.hiddenItems || {}).sort((a, b) => b.at - a.at);
   const draw = () => {
-    const all = items(), l = all.filter(x => !q || (x.title || '').toLowerCase().includes(q));
-    el.querySelector('.pagehead .s').textContent = all.length ? 'Их нет в поиске, подборках и списках · ' + all.length : '';
-    el.querySelector('#hgrid').innerHTML = l.length ? `<div class="grid hgrid">${l.map(x => { const p = poster(x.poster); return `<div class="tile"><div class="poster">${esc(x.title)}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="t">${esc(x.title)}</div><div class="s">${x.year || ''}${x.type === 'tv' ? ' · сериал' : ''}</div><button class="ret" data-unhide="${uid(x.type, x.id)}">Вернуть</button></div>`; }).join('')}</div>`
-      : `<div class="empty">${q ? 'Такого среди спрятанных нет.' : 'Пока ничего не спрятано.<br>Кнопка «Спрятать» — внизу карточки фильма.'}</div>`;
+    const all = items(), l = all.filter(x => !q || (ti(x) || '').toLowerCase().includes(q));
+    el.querySelector('.pagehead .s').textContent = all.length ? $t('Их нет в поиске, подборках и списках · ') + all.length : '';
+    el.querySelector('#hgrid').innerHTML = l.length ? `<div class="grid hgrid">${l.map(x => { const p = poster(po(x)); return `<div class="tile"><div class="poster">${esc(ti(x))}${p ? `<img src="${p}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div><div class="t">${esc(ti(x))}</div><div class="s">${x.year || ''}${x.type === 'tv' ? $t(' · сериал') : ''}</div><button class="ret" data-unhide="${uid(x.type, x.id)}">${$t('Вернуть')}</button></div>`; }).join('')}</div>`
+      : `<div class="empty">${q ? $t('Такого среди спрятанных нет.') : $t('Пока ничего не спрятано.<br>Кнопка «Спрятать» — внизу карточки фильма.')}</div>`;
   };
-  el.innerHTML = closeBtn('hx') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><h2>Спрятанные</h2><div class="s"></div></div>${items().length > 9 ? '<input class="search" type="search" placeholder="Найти по названию" autocomplete="off">' : ''}<div id="hgrid"></div></div>`;
+  el.innerHTML = closeBtn('hx') + `<div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><div class="pagehead"><h2>${$t('Спрятанные')}</h2><div class="s"></div></div>${items().length > 9 ? $t('<input class="search" type="search" placeholder="Найти по названию" autocomplete="off">') : ''}<div id="hgrid"></div></div>`;
   const inp = el.querySelector('.search'); if (inp) inp.addEventListener('input', () => { q = inp.value.trim().toLowerCase(); draw(); });
-  L.onButton = t => { const k = t.dataset.unhide; if (!k) return; const x = db.hiddenItems[k]; delete db.hiddenItems[k]; save(); draw(); toast(`«${x.title}» снова показывается`); };
+  L.onButton = t => { const k = t.dataset.unhide; if (!k) return; const x = db.hiddenItems[k]; delete db.hiddenItems[k]; save(); draw(); toast(`${$t('«')}${ti(x)}${$t('» снова показывается')}`); };
   draw();
 }
-const genSum = () => { const l = GENRES.filter(g => (db.offGenres || []).includes(g.k)); return l.length ? 'Скрыто: ' + l.map(g => g.t).join(', ') : 'Ничего не скрыто'; };
+const genSum = () => { const l = GENRES.filter(g => (db.offGenres || []).includes(g.k)); return l.length ? $t('Скрыто: ') + l.map(g => g.t).join(', ') : $t('Ничего не скрыто'); };
 async function openSettings() {
   const L = topLayer() && topLayer().kind === 'settings' ? topLayer() : pushLayer('settings');
   let est = '';
-  try { const e = await navigator.storage.estimate(); est = `Приложение занимает около ${(e.usage / 1048576).toFixed(1)} МБ.`; } catch {}
+  try { const e = await navigator.storage.estimate(); est = `${$t('Приложение занимает около')} ${(e.usage / 1048576).toFixed(1)} ${$t('МБ.')}`; } catch {}
   const n = Object.keys(db.items).length, hid = Object.values(db.hiddenItems || {}).sort((a, b) => b.at - a.at);
   // При возврате из «Спрятанных» перерисовываем: число могло измениться
   L.redraw = openSettings;
   const y = L.el.scrollTop, opened = [...L.el.querySelectorAll('details[open]')].map(d => d.dataset.d);
-  L.el.innerHTML = `<button class="iconbtn close" id="x" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><h2 class="seth">Настройки</h2>${statsHtml()}
-  <h3 class="sech">На главной</h3>
-  <div class="set">${setSw('data-show="hideFolders"', !db.hideFolders, 'shelf', 'Полка с подборками', 'На главной и в карточках')}${setSw('data-show="hideAir"', !db.hideAir, 'live', 'Кнопки «Идёт» и «Закончен»', 'Над списком сериалов')}
-  <div class="srow col2">${setIc('sort')}<span>Первыми в «Сериалах»</span><div class="pair"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">Хочу посмотреть</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">Начал смотреть</button></div></div></div>
-  <h3 class="sech">В карточке фильма</h3>
-  <div class="set">${setSw('data-allstud="1"', db.allStudios, 'studio', 'Все студии', 'Если выключить, видна только главная')}${setSw(`data-show="hideCardShelf"${db.hideFolders ? ' style="display:none"' : ''}`, !db.hideCardShelf, 'shelf', 'Полка в карточке', 'Если выключить, останется только на главной')}</div>
-  <h3 class="sech">Не показывать</h3>
-  <div class="set"><details class="ctry" data-d="g"><summary>${setIc('genre')}<span>Жанры<small data-gensum>${genSum()}</small></span>${chev}</summary><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></details>
-  <details class="ctry" data-d="c"><summary>${setIc('globe')}<span>Страны<small data-ctrysum>${ctrySum()}</small></span>${chev}</summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details>
-  <button class="srow" id="hidlist">${setIc('eye')}<span>Спрятанные вручную<small>${hid.length ? 'Посмотреть и вернуть' : 'Кнопка «Спрятать» — внизу карточки'}</small></span><span class="num">${hid.length || ''}</span>${chev}</button></div>
-  <h3 class="sech">Данные</h3>
-  <div class="set"><button class="srow" id="exp">${setIc('save')}<span>Сохранить копию<small>Например, в iCloud Drive</small></span>${chev}</button><button class="srow" id="imp">${setIc('load')}<span>Восстановить из копии</span>${chev}</button>
-  <details class="ctry" data-d="k" ${db.key ? '' : 'open'}><summary>${setIc('key')}<span>Ключ TMDB<small>${db.key ? 'Подключён' : 'Нужен для поиска, подборок и обложек'}</small></span>${chev}</summary><p>Бесплатно: зарегистрируйся на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> → Настройки → API. Подойдёт «API Key» или «API Read Access Token».</p>
-  <input class="field" id="key" placeholder="Вставь ключ" value="${esc(db.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="wide" id="savekey">Сохранить ключ</button></details></div>
-  <p class="note">Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. В списках ${n}. ${est}</p>
-  <p class="note end"><span id="ver"></span>Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.</p></div>`;
+  L.el.innerHTML = `<button class="iconbtn close" id="x" aria-label="${$t('Закрыть')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="body" style="padding-top:calc(env(safe-area-inset-top) + 64px)"><h2 class="seth">${$t('Настройки')}</h2>${statsHtml()}
+  <h3 class="sech">${$t('Язык')}</h3>
+  <div class="set"><div class="srow col2">${setIc('globe')}<span>${EN ? 'App language' : 'Язык приложения'}${db.wantEn ? `<small id="enst">${enLine()}</small>` : ''}</span><div class="pair"><button data-lang="ru" class="${EN ? '' : 'on'}">${$t('Русский')}</button><button data-lang="en" class="${EN ? 'on' : ''}">English</button></div></div></div>
+  <h3 class="sech">${$t('На главной')}</h3>
+  <div class="set">${setSw('data-show="hideFolders"', !db.hideFolders, 'shelf', $t('Полка с подборками'), $t('На главной и в карточках'))}${setSw('data-show="hideAir"', !db.hideAir, 'live', $t('Кнопки «Идёт» и «Закончен»'), $t('Над списком сериалов'))}
+  <div class="srow col2">${setIc('sort')}<span>${$t('Первыми в «Сериалах»')}</span><div class="pair"><button data-order="0" class="${db.watchingFirst ? '' : 'on'}">${$t('Хочу посмотреть')}</button><button data-order="1" class="${db.watchingFirst ? 'on' : ''}">${$t('Начал смотреть')}</button></div></div></div>
+  <h3 class="sech">${$t('В карточке фильма')}</h3>
+  <div class="set">${setSw('data-allstud="1"', db.allStudios, 'studio', $t('Все студии'), $t('Если выключить, видна только главная'))}${setSw(`data-show="hideCardShelf"${db.hideFolders ? ' style="display:none"' : ''}`, !db.hideCardShelf, 'shelf', $t('Полка в карточке'), $t('Если выключить, останется только на главной'))}</div>
+  <h3 class="sech">${$t('Не показывать')}</h3>
+  <div class="set"><details class="ctry" data-d="g"><summary>${setIc('genre')}<span>${$t('Жанры')}<small data-gensum>${genSum()}</small></span>${chev}</summary><div class="chips genres">${GENRES.map(g => `<button data-genre="${g.k}" class="${(db.offGenres || []).includes(g.k) ? 'on' : ''}">${g.t}</button>`).join('')}</div></details>
+  <details class="ctry" data-d="c"><summary>${setIc('globe')}<span>${$t('Страны')}<small data-ctrysum>${ctrySum()}</small></span>${chev}</summary><div class="ctrylist">${COUNTRIES.map(([k, f, t]) => `<button data-ctry="${k}" class="${(db.offLangs || []).includes(k) ? 'on' : ''}"><span class="fl">${f}</span><span class="nm">${t}</span><span class="ck"></span></button>`).join('')}</div></details>
+  <button class="srow" id="hidlist">${setIc('eye')}<span>${$t('Спрятанные вручную')}<small>${hid.length ? $t('Посмотреть и вернуть') : $t('Кнопка «Спрятать» — внизу карточки')}</small></span><span class="num">${hid.length || ''}</span>${chev}</button></div>
+  <h3 class="sech">${$t('Данные')}</h3>
+  <div class="set"><button class="srow" id="exp">${setIc('save')}<span>${$t('Сохранить копию')}<small>${$t('Например, в iCloud Drive')}</small></span>${chev}</button><button class="srow" id="imp">${setIc('load')}<span>${$t('Восстановить из копии')}</span>${chev}</button>
+  <details class="ctry" data-d="k" ${db.key ? '' : 'open'}><summary>${setIc('key')}<span>${$t('Ключ TMDB')}<small>${db.key ? $t('Подключён') : $t('Нужен для поиска, подборок и обложек')}</small></span>${chev}</summary><p>${$t('Бесплатно: зарегистрируйся на')} <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> ${$t('→ Настройки → API. Подойдёт «API Key» или «API Read Access Token».')}</p>
+  <input class="field" id="key" placeholder="${$t('Вставь ключ')}" value="${esc(db.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="wide" id="savekey">${$t('Сохранить ключ')}</button></details></div>
+  <p class="note">${$t('Всё хранится только на этом телефоне: удалишь иконку — данные пропадут. В списках')} ${n}. ${est}</p>
+  <p class="note end"><span id="ver"></span>${$t('Данные о фильмах: TMDB. Это приложение использует TMDB API, но не одобрено и не сертифицировано TMDB.')}</p></div>`;
   opened.forEach(k => { const d = L.el.querySelector(`details[data-d="${k}"]`); if (d) d.open = true; });
   L.el.scrollTop = y;
   // Какая версия сейчас на телефоне — по названию кэша (чтобы проверить, дошло ли обновление)
-  caches.keys().then(k => { const v = k.find(x => /^kino-v\d+$/.test(x)), el = L.el.querySelector('#ver'); if (v && el) el.textContent = 'Версия ' + v.slice(6) + '. '; }).catch(() => {});
+  caches.keys().then(k => { const v = k.find(x => /^kino-v\d+$/.test(x)), el = L.el.querySelector('#ver'); if (v && el) el.textContent = $t('Версия ') + v.slice(6) + '. '; }).catch(() => {});
 }
 async function exportData() {
   const data = JSON.stringify({ app: 'kino', saved: new Date().toISOString(), items: db.items, folders: db.folders || [], hiddenItems: db.hiddenItems || {}, offGenres: db.offGenres || [], offLangs: db.offLangs || [], allStudios: !!db.allStudios }, null, 1);
@@ -2180,9 +2698,9 @@ $('#file').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!d.items || typeof d.items !== 'object') throw 0;
-    if (!await ask({ title: 'Восстановить из копии?', text: `${Object.keys(d.items).length} записей. Текущие списки заменятся.`, ok: 'Восстановить', danger: true })) return;
-    db.items = d.items; if (d.folders) db.folders = d.folders; if (d.hiddenItems) db.hiddenItems = d.hiddenItems; if (d.offGenres) db.offGenres = d.offGenres; if (d.offLangs) db.offLangs = d.offLangs; if (d.allStudios !== undefined) db.allStudios = d.allStudios; save(); closeSheet(); syncAll(); toast('Восстановлено');
-  } catch { toast('Это не файл копии'); }
+    if (!await ask({ title: $t('Восстановить из копии?'), text: `${Object.keys(d.items).length} ${$t('записей. Текущие списки заменятся.')}`, ok: $t('Восстановить'), danger: true })) return;
+    db.items = d.items; if (d.folders) db.folders = d.folders; if (d.hiddenItems) db.hiddenItems = d.hiddenItems; if (d.offGenres) db.offGenres = d.offGenres; if (d.offLangs) db.offLangs = d.offLangs; if (d.allStudios !== undefined) db.allStudios = d.allStudios; save(); closeSheet(); syncAll(); syncEn(); toast($t('Восстановлено'));
+  } catch { toast($t('Это не файл копии')); }
 });
 
 // ---------- Нажатия ----------
@@ -2192,7 +2710,7 @@ $('#main').addEventListener('click', e => {
   const fb = e.target.closest('[data-folder]');
   if (fb) { const v = fb.dataset.folder;
     if (v === 'edit') { const f = curFolder(); return f && openCollect(f, f.name); }
-    if (v === 'new') { ask({ title: 'Новая подборка', input: true, ok: 'Дальше' }).then(n => { if (n) openCollect(null, n); }); return; }
+    if (v === 'new') { ask({ title: $t('Новая подборка'), input: true, ok: $t('Дальше') }).then(n => { if (n) openCollect(null, n); }); return; }
     folderSel[tab] = v || null; refreshMain(); return; }
   if (e.target.closest('[data-spin]')) return openPick();
   if (e.target.closest('[data-fill]')) { const f = curFolder(); return f && openCollect(f, f.name); }
@@ -2202,7 +2720,7 @@ $('#main').addEventListener('click', e => {
   const cl = e.target.closest('[data-col]'); if (cl && cl.dataset.noclick) return; if (cl) { const v = cl.dataset.col; return openCollection(/^\d+$/.test(v) ? +v : v); }
   if (e.target.closest('[data-oscar]')) return openOscar();
   const nx = e.target.closest('[data-next]');
-  if (nx) { const it = db.items['tv-' + nx.dataset.next], n = nextEp(it); if (n) { toggleEp(it, n.s, n.e); toast(`Сезон ${n.s}, серия ${n.e} — просмотрена`); render(); } return; }
+  if (nx) { const it = db.items['tv-' + nx.dataset.next], n = nextEp(it); if (n) { toggleEp(it, n.s, n.e); toast(`${$t('Сезон')} ${n.s}${$t(', серия')} ${n.e} ${$t('— просмотрена')}`); render(); } return; }
   const o = e.target.closest('[data-open]'); if (o) openItem(o.dataset.open);
 });
 function layerClick(e, L) {
@@ -2212,32 +2730,33 @@ function layerClick(e, L) {
   if (t.dataset.pname !== undefined) return openPerson(+t.dataset.pid || 0, t.dataset.pname);
   if (L.onButton) return L.onButton(t);
   if (L.kind !== 'item' && L.kind !== 'settings') return;
-  if (t.id === 'savekey') { db.key = $('#key').value.trim(); db.showsChecked = 0; db.disc = null; save('disc'); results = null; toast('Ключ сохранён'); syncAll(); return; }
+  if (t.id === 'savekey') { db.key = $('#key').value.trim(); db.showsChecked = 0; db.disc = null; save('disc'); results = null; toast($t('Ключ сохранён')); syncAll(); syncEn(); return; }
   if (t.id === 'hidlist') return openHidden();
   if (t.id === 'exp') return exportData();
   if (t.id === 'imp') return $('#file').click();
   if (t.dataset.foldshelf !== undefined) { db.foldShelf = !db.foldShelf; save(); renderSheet(); return; }
   if (t.dataset.tofolder) {
     const id = uid(cur.type, cur.id), it = cur;
-    if (t.dataset.tofolder === 'new') { newFolder().then(f => { if (!f) return; f.items.push(id); save(); if (cur === it) { renderSheet(); const q = stack[stack.length - 1].el.querySelector('.mine .folders'); if (q) q.scrollLeft = q.scrollWidth; } toast(`Добавлено в «${f.name}»`); }); return; }
+    if (t.dataset.tofolder === 'new') { newFolder().then(f => { if (!f) return; f.items.push(id); save(); if (cur === it) { renderSheet(); const q = stack[stack.length - 1].el.querySelector('.mine .folders'); if (q) q.scrollLeft = q.scrollWidth; } toast(`${$t('Добавлено в «')}${f.name}${$t('»')}`); }); return; }
     const f = (db.folders || []).find(x => x.id === t.dataset.tofolder); if (!f) return;
     const i = f.items.indexOf(id); if (i >= 0) f.items.splice(i, 1); else f.items.push(id);
-    save(); renderSheet(); toast(i >= 0 ? `Убрано из «${f.name}»` : `Добавлено в «${f.name}»`); return;
+    save(); renderSheet(); toast(i >= 0 ? `${$t('Убрано из «')}${f.name}${$t('»')}` : `${$t('Добавлено в «')}${f.name}${$t('»')}`); return;
   }
   if (t.id === 'similar') return openSimilar(cur);
   if (t.id === 'hide') {
     const id = uid(cur.type, cur.id); db.hiddenItems = db.hiddenItems || {};
-    if (db.hiddenItems[id]) { delete db.hiddenItems[id]; save(); toast('Возвращено'); renderSheet(); return; }
+    if (db.hiddenItems[id]) { delete db.hiddenItems[id]; save(); toast($t('Возвращено')); renderSheet(); return; }
     const it = cur;
-    ask({ title: 'Спрятать?', text: `«${it.title}» пропадёт отовсюду. Вернуть можно в настройках.`, ok: 'Спрятать' }).then(yes => {
+    ask({ title: $t('Спрятать?'), text: `${$t('«')}${ti(it)}${$t('» пропадёт отовсюду. Вернуть можно в настройках.')}`, ok: $t('Спрятать') }).then(yes => {
       if (!yes) return;
-      db.hiddenItems[id] = { id: it.id, type: it.type, title: it.title, year: it.year, poster: it.poster, at: Date.now() };
-      save(); closeSheet(); toast('Спрятано');
+      db.hiddenItems[id] = { id: it.id, type: it.type, title: it.title, year: it.year, poster: it.poster, ...(it.tl ? { tl: it.tl } : {}), ...((it.en || {}).v ? { en: { v: it.en.v, title: it.en.title, poster: it.en.poster } } : {}), at: Date.now() };
+      save(); closeSheet(); toast($t('Спрятано'));
       // Сразу убираем со всех открытых экранов: поиск, подборки, коллекции, похожие
       document.querySelectorAll(`.tile[data-open="${id}"]`).forEach(b => b.remove());
       if (!stack.length) refreshMain();
     }); return;
   }
+  if (t.dataset.lang) { const l = t.dataset.lang; if (l === LANG) return; if (l === 'en' && enLeft() && (!navigator.onLine || !db.key)) { ask({ title: $t('Нет интернета'), text: $t('Меню станет английским сразу, а названия фильмов докачаются, когда появится связь.'), ok: $t('Включить') }).then(y => { if (y) setLang(l); }); return; } setLang(l); return; }
   if (t.dataset.order) { db.watchingFirst = t.dataset.order === '1'; save(); t.parentNode.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b === t)); refreshMain(); return; }
   if (t.dataset.show) { const k = t.dataset.show; db[k] = !db[k]; save(); t.classList.toggle('on', !db[k]); t.setAttribute('aria-checked', !db[k]); t.querySelector('.sw').classList.toggle('on', !db[k]);
     // Общий выключатель убирает полку везде — отдельный для карточки тогда не нужен
@@ -2279,7 +2798,7 @@ function markSeason(s, force) {
     if (!h) return; const el = h, ok = horiz && dx < -el.offsetWidth * 0.3; h = null;
     if (horiz) { lpFired = Date.now(); } // отпускание не должно раскрывать сезон
     el.style.transform = ''; el.parentNode.classList.remove('swiping', 'ready');
-    if (ok && cur) { markSeason(+el.dataset.season, true); toast('Сезон ' + el.dataset.season + ' отмечен'); }
+    if (ok && cur) { markSeason(+el.dataset.season, true); toast($t('Сезон ') + el.dataset.season + $t(' отмечен')); }
   }, { passive: true });
 }
 // ---------- Свайп вниз закрывает окно ----------
@@ -2355,12 +2874,12 @@ function swipeSide(el, close) {
   // Палец проехал по постеру — это свайп, карточку не открываем
   document.addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('#main')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
-addEventListener('online', () => { DK.movie.err = DK.tv.err = ''; syncAll(); if (tab === 'search') doSearch(); if (tab === 'lists') refreshMain(); });
+addEventListener('online', () => { DK.movie.err = DK.tv.err = ''; syncAll(); syncEn(); if (tab === 'search') doSearch(); if (tab === 'lists') refreshMain(); });
 addEventListener('offline', () => { if (tab === 'search') renderResults(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // Сначала собираем данные, потом рисуем: иначе у сериалов на миг не будет серий
-hydrate().then(() => { moveUnfinished(); refreshMain(); syncAll(); });
+hydrate().then(() => { moveUnfinished(); refreshMain(); syncAll(); syncEn(); });
 </script>
 </body>
 </html>
